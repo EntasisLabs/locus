@@ -14,7 +14,9 @@ use locus_sdk::application::memory_schema::MemorySchemaService;
 use locus_sdk::domain::compression::ManualCompressionRequest;
 use locus_sdk::interface::dto::{MemoryFindRequestDto, MemoryRecallRequestDto};
 use locus_sdk::{
-    application::manual_compression::{DefaultManualCompressionLexiconProvider, ManualCompressionService},
+    application::manual_compression::{
+        DefaultManualCompressionLexiconProvider, ManualCompressionService,
+    },
     domain::memory::{MemoryFindRequest, MemoryRecallRequest},
 };
 use wasm_bindgen::prelude::*;
@@ -31,7 +33,8 @@ pub struct LocusClient {
 impl LocusClient {
     pub fn in_memory() -> Self {
         let store: Arc<dyn NodeStore> = Arc::new(InMemoryNodeStore::new());
-        let semantic_index: Arc<dyn SemanticIndexStore> = Arc::new(InMemorySemanticIndexStore::new());
+        let semantic_index: Arc<dyn SemanticIndexStore> =
+            Arc::new(InMemorySemanticIndexStore::new());
         Self::from_store_traits(store, semantic_index)
     }
 
@@ -90,9 +93,8 @@ impl LocusClient {
         let memory_find = Arc::new(
             MemoryFindService::new(store.clone()).with_semantic_index(semantic_index.clone()),
         );
-        let memory_recall = Arc::new(
-            MemoryRecallService::new(store).with_semantic_index(semantic_index),
-        );
+        let memory_recall =
+            Arc::new(MemoryRecallService::new(store).with_semantic_index(semantic_index));
 
         Self {
             store_context,
@@ -146,7 +148,9 @@ pub struct SurrealConnectConfig {
 impl SurrealConnectConfig {
     pub fn indxdb(indexed_db_name: &str, namespace: &str, database: &str) -> Self {
         Self {
-            endpoint: format!("indxdb://{indexed_db_name}"),
+            // SurrealDB 4 stores this database in OPFS under the same name and,
+            // on first open, copies an IndexedDB database of that name.
+            endpoint: format!("surrealkv://{indexed_db_name}"),
             namespace: namespace.to_string(),
             database: database.to_string(),
             use_remote: false,
@@ -213,6 +217,12 @@ pub async fn connect_surreal_client(config: JsValue) -> Result<WasmLocusClient, 
     Ok(WasmLocusClient { inner })
 }
 
+/// Persistent browser storage for `indexed_db_name`.
+///
+/// SurrealDB 4 keeps the database in the origin private file system as
+/// `surrealkv://<name>`. The first open copies an IndexedDB database of the
+/// same name and does not modify or delete it. The engine only opens that
+/// database from a dedicated worker, one tab at a time.
 #[cfg(feature = "surreal")]
 #[wasm_bindgen]
 pub async fn connect_indxdb_client(
@@ -235,7 +245,8 @@ pub async fn connect_mem_surreal_client(
     namespace: &str,
     database: &str,
 ) -> Result<WasmLocusClient, JsValue> {
-    let inner = LocusClient::connect_surreal(SurrealConnectConfig::mem(namespace, database)).await?;
+    let inner =
+        LocusClient::connect_surreal(SurrealConnectConfig::mem(namespace, database)).await?;
     Ok(WasmLocusClient { inner })
 }
 

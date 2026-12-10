@@ -8,6 +8,9 @@ pub fn is_remote_endpoint(endpoint: &str) -> bool {
 }
 
 /// Whether the endpoint targets an embedded SurrealDB engine.
+///
+/// `indxdb://` is the SurrealDB 3 IndexedDB scheme. SurrealDB 4 opens it with
+/// SurrealKV, the same engine as `surrealkv://`.
 pub fn is_embedded_endpoint(endpoint: &str) -> bool {
     let lower = endpoint.trim().to_ascii_lowercase();
     lower.starts_with("indxdb://")
@@ -35,6 +38,13 @@ mod tests {
         assert!(is_embedded_endpoint("indxdb://locus"));
         assert!(!is_remote_endpoint("indxdb://locus"));
         assert!(!effective_use_remote("indxdb://locus", true));
+    }
+
+    #[test]
+    fn detects_surrealkv_endpoint() {
+        assert!(is_embedded_endpoint("surrealkv://locus"));
+        assert!(!is_remote_endpoint("surrealkv://locus"));
+        assert!(!effective_use_remote("surrealkv://locus", true));
     }
 
     #[test]

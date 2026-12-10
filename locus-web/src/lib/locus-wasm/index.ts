@@ -37,7 +37,10 @@ export {
 
 export type ParseProfile = 'tolerant' | 'strict' | 'strictTypedIr';
 
-/** SurrealDB connection config. Use `indxdb://name`, `mem://`, or `ws(s)://` endpoints. */
+/** SurrealDB connection config. Use `surrealkv://name`, `mem://`, or `ws(s)://` endpoints.
+ * `indxdb://name` still connects: SurrealDB 4 opens it with SurrealKV.
+ * A `surrealkv://` database has to be opened from a dedicated worker.
+ */
 export interface SurrealConnectConfig {
 	endpoint: string;
 	namespace: string;
@@ -53,7 +56,7 @@ export function surrealIndxdbConfig(
 	database: string
 ): SurrealConnectConfig {
 	return {
-		endpoint: `indxdb://${indexedDbName}`,
+		endpoint: `surrealkv://${indexedDbName}`,
 		namespace,
 		database,
 		useRemote: false

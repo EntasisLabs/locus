@@ -4,6 +4,7 @@ use locus_core_rs::storage::surrealdb::QueryParams;
 use locus_core_rs::storage::{SurrealDbClient, SurrealDbRuntimeOptions};
 use serde_json::Value;
 use surrealdb::engine::any::{Any, connect};
+use surrealdb::opt::Config;
 use surrealdb::opt::auth::Root;
 #[cfg(feature = "native")]
 use tracing::{debug, error};
@@ -12,20 +13,49 @@ pub struct RuntimeSurrealDbClient {
     db: surrealdb::Surreal<Any>,
 }
 
+/// Open an endpoint, opting an embedded 3.x datastore into SurrealDB 4's
+/// one-way upgrade when `SURREAL_EXPERIMENTAL_UPGRADE_FROM_3X` is `true` or `1`.
+///
+/// The embedded engine does not read that variable itself. A new datastore does
+/// not need it. An existing SurrealKV directory written by 3.x is left unchanged
+/// and the connection fails until the variable is set.
+async fn open_database(endpoint: &str) -> surrealdb::Result<surrealdb::Surreal<Any>> {
+    if experimental_upgrade_from_3x() {
+        let config = Config::new().datastore_option("experimental_upgrade_from_3x", true);
+        connect((endpoint.to_owned(), config)).await
+    } else {
+        connect(endpoint).await
+    }
+}
+
+fn experimental_upgrade_from_3x() -> bool {
+    std::env::var("SURREAL_EXPERIMENTAL_UPGRADE_FROM_3X")
+        .ok()
+        .is_some_and(env_flag_enabled)
+}
+
+fn env_flag_enabled(value: String) -> bool {
+    let value = value.trim();
+    value.eq_ignore_ascii_case("true") || value == "1"
+}
+
 impl RuntimeSurrealDbClient {
     pub async fn connect(
         runtime: &SurrealDbRuntimeOptions,
         user: Option<&str>,
         password: Option<&str>,
     ) -> Result<Self> {
-        let use_remote = crate::endpoint::effective_use_remote(&runtime.endpoint, runtime.use_remote);
+        let use_remote =
+            crate::endpoint::effective_use_remote(&runtime.endpoint, runtime.use_remote);
 
-        let db = connect(runtime.endpoint.as_str()).await.with_context(|| {
-            format!(
-                "failed to connect to SurrealDB endpoint '{}'",
-                runtime.endpoint
-            )
-        })?;
+        let db = open_database(runtime.endpoint.as_str())
+            .await
+            .with_context(|| {
+                format!(
+                    "failed to connect to SurrealDB endpoint '{}'",
+                    runtime.endpoint
+                )
+            })?;
 
         if use_remote {
             let username = user.filter(|v| !v.trim().is_empty()).unwrap_or("root");
@@ -132,5 +162,21 @@ impl SurrealDbClient for RuntimeSurrealDbClient {
         debug!(operation = %operation, row_count = 0, "Surreal read query returned no rows");
 
         Ok(Vec::new())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::env_flag_enabled;
+
+    #[test]
+    fn upgrade_flag_matches_the_server_parser() {
+        assert!(env_flag_enabled("true".to_string()));
+        assert!(env_flag_enabled("TRUE".to_string()));
+        assert!(env_flag_enabled(" 1 ".to_string()));
+        assert!(!env_flag_enabled("false".to_string()));
+        assert!(!env_flag_enabled("0".to_string()));
+        assert!(!env_flag_enabled("yes".to_string()));
+        assert!(!env_flag_enabled(String::new()));
     }
 }

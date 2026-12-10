@@ -872,36 +872,45 @@ pub fn query_tag_records_query(where_clause: &str, capped_limit: usize) -> Strin
 
 pub fn find_sync_keys_by_tags_query(match_all: bool) -> String {
     if match_all {
+        // SurrealDB 4 dropped HAVING, so the grouped count is filtered in a
+        // subquery before ORDER BY and LIMIT. JSON null binds as NULL, not NONE,
+        // so an omitted session matches both.
         r#"
-            SELECT sync_key AS SyncKey, count() AS TagCount
-            FROM semantic_tag_index
-            WHERE tenant_id = $tenant_id
-              AND tag IN $tags
-              AND ($session_id IS NONE OR session_id = $session_id)
-            GROUP BY sync_key
-            HAVING TagCount = array::len($tags)
+            SELECT sync_key AS SyncKey FROM (
+                SELECT sync_key, count() AS tag_count
+                FROM semantic_tag_index
+                WHERE tenant_id = $tenant_id
+                  AND tag IN $tags
+                  AND ($session_id IS NONE OR $session_id IS NULL OR session_id = $session_id)
+                GROUP BY sync_key
+            )
+            WHERE tag_count = array::len($tags)
+            ORDER BY sync_key ASC
             LIMIT $limit;
             "#
-            .to_string()
+        .to_string()
     } else {
         r#"
-            SELECT DISTINCT sync_key AS SyncKey
+            SELECT sync_key AS SyncKey
             FROM semantic_tag_index
             WHERE tenant_id = $tenant_id
               AND tag IN $tags
-              AND ($session_id IS NONE OR session_id = $session_id)
+              AND ($session_id IS NONE OR $session_id IS NULL OR session_id = $session_id)
+            GROUP BY sync_key
+            ORDER BY sync_key ASC
             LIMIT $limit;
             "#
-            .to_string()
+        .to_string()
     }
 }
 
 pub fn find_tags_vocabulary_query(where_clause: &str, capped_limit: usize) -> String {
     format!(
         r#"
-            SELECT DISTINCT tag AS Tag
+            SELECT tag AS Tag
             FROM semantic_tag_index
             WHERE {where_clause}
+            GROUP BY tag
             ORDER BY tag ASC
             LIMIT {capped_limit};
             "#
@@ -920,6 +929,19 @@ pub fn update_record_tenant_query(record_id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::create_temporal_node_query;
+
+    #[test]
+    fn find_sync_keys_queries_order_before_limit() {
+        let match_all = super::find_sync_keys_by_tags_query(true);
+        let match_any = super::find_sync_keys_by_tags_query(false);
+        for query in [match_all, match_any] {
+            assert!(!query.contains("DISTINCT"), "{query}");
+            assert!(!query.contains("HAVING"), "{query}");
+            let order = query.find("ORDER BY sync_key ASC").expect("stable order");
+            let limit = query.find("LIMIT $limit").expect("limit");
+            assert!(order < limit, "{query}");
+        }
+    }
 
     #[test]
     fn create_temporal_node_query_uses_none_for_missing_embedded_at() {
