@@ -6,6 +6,18 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
+### Changed
+
+- Embedded SurrealDB is 4.1.0 through `locus-surreal-adapter` 0.2.0 and `locus-core-rs` 0.5.3.
+- Dependency alignment: `locus-core-rs` 0.5.3 and `locus-surreal-adapter` 0.2.0. `locus-sdk` 0.5.1 and `locus-sqlite-adapter` 0.1.0 are unchanged.
+- No new MCP tool.
+
+### Migration
+
+- A native SurrealKV directory written by SurrealDB 3.x does not open until `SURREAL_EXPERIMENTAL_UPGRADE_FROM_3X` is `true` or `1`. That upgrade rewrites the directory and cannot be opened by SurrealDB 3.x afterward. A new directory does not need the variable. SQLite and in-memory storage are unchanged.
+
 ## [0.5.0] - 2026-10-13
 
 ### Added

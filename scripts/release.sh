@@ -21,14 +21,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Aligned release line (keep in sync with crate Cargo.toml versions).
-CORE_VERSION="0.5.2"
+CORE_VERSION="0.5.3"
 SDK_VERSION="0.5.1"
-ADAPTER_VERSION="0.1.1"
+ADAPTER_VERSION="0.2.0"
 SQLITE_VERSION="0.1.0"
-WASM_VERSION="0.1.3"
-GATEWAY_VERSION="0.6.0"
-MCP_VERSION="0.5.0"
-CLI_VERSION="0.5.0"
+WASM_VERSION="0.2.0"
+GATEWAY_VERSION="0.7.0"
+MCP_VERSION="0.6.0"
+CLI_VERSION="0.6.0"
 DURABLE_OBJECT_VERSION="0.1.0"
 
 DO_BUILD=false
@@ -122,8 +122,7 @@ if $DO_BUILD; then
   echo "[release] crates.io publish order (manual after core is live):"
   echo "  ./locus-core-rs/publish-crates.sh --publish"
   echo "  ./locus-surreal-adapter/publish-crates.sh --publish"
-  echo "  ./locus-sqlite-adapter/publish-crates.sh --publish"
-  echo "  ./locus-sdk/publish-crates.sh --publish"
+  echo "  SDK ${SDK_VERSION} and SQLite ${SQLITE_VERSION} are already published; do not republish."
 fi
 
 if $DO_IMAGES; then
@@ -156,24 +155,25 @@ cat <<EOF
   2. STTP spec: docs/sttp_typed_ir_language_spec.md (1.2.0-draft)
   3. Build browser WASM bindings:
      cd locus-web && npm ci && npm run build:wasm
-  4. Publish crates (core first, then adapters, then sdk):
+  4. Publish crates whose versions changed (core first, then the Surreal adapter).
+     SDK ${SDK_VERSION} and SQLite ${SQLITE_VERSION} are already on crates.io:
      ./locus-core-rs/publish-crates.sh --publish
      ./locus-surreal-adapter/publish-crates.sh --publish
-     ./locus-sqlite-adapter/publish-crates.sh --publish
-     ./locus-sdk/publish-crates.sh --publish
-  5. Tag and push. Core, SDK, Surreal, and WASM stay on their current tags.
+  5. Tag and push. SDK ${SDK_VERSION}, SQLite ${SQLITE_VERSION}, and Durable Object ${DURABLE_OBJECT_VERSION} stay on their current tags.
      Retag only when that component's version changed:
-     git tag locus-sqlite-adapter/v${SQLITE_VERSION}
+     git tag locus-core-rs/v${CORE_VERSION}
+     git tag locus-surreal-adapter/v${ADAPTER_VERSION}
+     git tag locus-wasm/v${WASM_VERSION}
      git tag locus-mcp/v${MCP_VERSION}
      git tag locus-gateway/v${GATEWAY_VERSION}
      git tag locus-cli/v${CLI_VERSION}
-     git tag locus-durable-object/v${DURABLE_OBJECT_VERSION}
      git push origin \\
-       locus-sqlite-adapter/v${SQLITE_VERSION} \\
+       locus-core-rs/v${CORE_VERSION} \\
+       locus-surreal-adapter/v${ADAPTER_VERSION} \\
+       locus-wasm/v${WASM_VERSION} \\
        locus-mcp/v${MCP_VERSION} \\
        locus-gateway/v${GATEWAY_VERSION} \\
-       locus-cli/v${CLI_VERSION} \\
-       locus-durable-object/v${DURABLE_OBJECT_VERSION}
+       locus-cli/v${CLI_VERSION}
   6. Durable Object checks (no npm publish; the package is private):
      npm test --prefix locus-durable-object
   7. Push images (if built):

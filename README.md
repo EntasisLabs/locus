@@ -12,16 +12,16 @@ Licensed under [Apache-2.0](LICENSE).
 
 Tags match crate versions in `Cargo.toml` on this branch. Replace a tag when you pin a different release. Mount a volume when host state should survive the container, and keep dev and production data paths separate.
 
-### MCP image — `locus-mcp` 0.5.0
+### MCP image — `locus-mcp` 0.6.0
 
 ```bash
-docker run --rm -i -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-mcp:0.5.0
+docker run --rm -i -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-mcp:0.6.0
 ```
 
-### Gateway image — `locus-gateway` 0.6.0
+### Gateway image — `locus-gateway` 0.7.0
 
 ```bash
-docker run --rm -p 8080:8080 -p 8081:8081 -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:0.6.0
+docker run --rm -p 8080:8080 -p 8081:8081 -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:0.7.0
 ```
 
 HTTP listens on `8080`. gRPC listens on `8081`.
@@ -40,7 +40,7 @@ From this repository, run the System 1 envelope example:
 cargo run -p locus-sdk --example memory_reflex
 ```
 
-### CLI — `locus-cli` 0.5.0
+### CLI — `locus-cli` 0.6.0
 
 From this repository:
 
@@ -54,14 +54,14 @@ Release archives for MCP, Gateway, and CLI are built with the component `build.s
 
 Workspace crates (versions from `Cargo.toml`):
 
-1. [locus-core-rs](locus-core-rs/README.md) `0.5.2`: parser/validator, domain contracts, storage abstractions, retrieval services, sync-ready mechanics.
+1. [locus-core-rs](locus-core-rs/README.md) `0.5.3`: parser/validator, domain contracts, storage abstractions, retrieval services, sync-ready mechanics.
 2. [locus-sdk](locus-sdk/README.md) `0.5.1`: primitive-first SDK, composition workflows, and `MemoryReflex`.
-3. [locus-surreal-adapter](locus-surreal-adapter) `0.1.1`: SurrealDB runtime client for hosts and WASM consumers.
+3. [locus-surreal-adapter](locus-surreal-adapter) `0.2.0`: SurrealDB 4.1 runtime client for hosts and WASM consumers.
 4. [locus-sqlite-adapter](locus-sqlite-adapter/README.md) `0.1.0`: SQLite node store and semantic index for file-backed hosts.
-5. [locus-mcp](locus-mcp/README.md) `0.5.0`: stdio MCP server exposing memory tools.
-6. [locus-gateway](locus-gateway/README.md) `0.6.0`: deployable Rust gateway with HTTP + gRPC.
-7. [locus-cli](locus-cli/README.md) `0.5.0`: operator-facing SDK-backed CLI for common memory workflows.
-8. [locus-wasm](locus-wasm) `0.1.3`: WebAssembly bindings for STTP parsing and in-browser memory. [locus-web](locus-web) builds that bundle (`npm run build:wasm` from `locus-web`). `locus-wasm` is git-tagged, not published to crates.io.
+5. [locus-mcp](locus-mcp/README.md) `0.6.0`: stdio MCP server exposing memory tools.
+6. [locus-gateway](locus-gateway/README.md) `0.7.0`: deployable Rust gateway with HTTP + gRPC.
+7. [locus-cli](locus-cli/README.md) `0.6.0`: operator-facing SDK-backed CLI for common memory workflows.
+8. [locus-wasm](locus-wasm) `0.2.0`: WebAssembly bindings for STTP parsing and in-browser memory. [locus-web](locus-web) builds that bundle (`npm run build:wasm` from `locus-web`). `locus-wasm` is git-tagged, not published to crates.io.
 
 [locus-durable-object](locus-durable-object/README.md) `0.1.0` is the Cloudflare Worker store for one SQLite database. It is git-tagged with the release and is not published to npm.
 
@@ -91,10 +91,12 @@ CLI Skills are not in this repository. MCP is the entry point when you do not wa
 | Cargo | Included with stable toolchain |
 | Host OS | Linux, macOS, Windows (WSL2 recommended) |
 | Container runtime | Docker Engine or compatible |
-| Storage modes | In-memory, SQLite, and SurrealDB v3 |
+| Storage modes | In-memory, SQLite, and SurrealDB 4.1 |
 | Docs tooling | mdbook and mdbook-mermaid |
 
 Published images first, then release binaries, then source builds.
+
+A native SurrealKV directory written by SurrealDB 3.x does not open until `SURREAL_EXPERIMENTAL_UPGRADE_FROM_3X` is `true` or `1`. That upgrade rewrites the directory and is one-way. Browser storage uses SurrealKV in the origin private file system; the first open copies a same-named IndexedDB database and leaves it in place. Details are in [locus-surreal-adapter/CHANGELOG.md](locus-surreal-adapter/CHANGELOG.md).
 
 ## From this repository
 
@@ -417,22 +419,22 @@ Or invoke `./build.sh` directly with explicit versions:
 ```bash
 ./build.sh --mode release \
   --targets core,mcp,gateway,cli \
-  --mcp-version 0.5.0 \
-  --gateway-version 0.6.0 \
-  --cli-version 0.5.0
+  --mcp-version 0.6.0 \
+  --gateway-version 0.7.0 \
+  --cli-version 0.6.0
 ```
 
 Common patterns:
 
 ```bash
 # Release artifacts/checks only
-./build.sh --mode release --mcp-version 0.5.0 --gateway-version 0.6.0 --cli-version 0.5.0
+./build.sh --mode release --mcp-version 0.6.0 --gateway-version 0.7.0 --cli-version 0.6.0
 
 # Release artifacts/checks and publish outputs to GitHub/crates.io targets
-./build.sh --mode release --mcp-version 0.5.0 --gateway-version 0.6.0 --cli-version 0.5.0 --publish
+./build.sh --mode release --mcp-version 0.6.0 --gateway-version 0.7.0 --cli-version 0.6.0 --publish
 
 # Build and tag only service images (mcp + gateway)
-./build.sh --mode images --stack services --mcp-version 0.5.0 --gateway-version 0.6.0
+./build.sh --mode images --stack services --mcp-version 0.6.0 --gateway-version 0.7.0
 ```
 
 ### Suggested release sequence
@@ -443,12 +445,11 @@ Common patterns:
 ./scripts/release.sh --build
 
 cargo check --workspace
-cargo test -p locus-core-rs -p locus-sdk -p locus-gateway -p locus-mcp -p locus-cli
+cargo test -p locus-core-rs -p locus-sdk -p locus-surreal-adapter -p locus-sqlite-adapter -p locus-gateway -p locus-mcp -p locus-cli
 
+# Core first, then the Surreal adapter. SDK 0.5.1 and SQLite 0.1.0 are unchanged.
 ./locus-core-rs/publish-crates.sh --publish
 ./locus-surreal-adapter/publish-crates.sh --publish
-./locus-sqlite-adapter/publish-crates.sh --publish
-./locus-sdk/publish-crates.sh --publish
 
 ./locus-mcp/build.sh --publish
 ./locus-gateway/build.sh --publish
@@ -457,25 +458,27 @@ cargo test -p locus-core-rs -p locus-sdk -p locus-gateway -p locus-mcp -p locus-
 cd locus-web && npm ci && npm run build:wasm
 npm test --prefix locus-durable-object
 
-# Core 0.5.1, SDK 0.5.0, Surreal 0.1.1, and WASM 0.1.3 are unchanged.
+# SDK 0.5.1, SQLite 0.1.0, and the Durable Object 0.1.0 are unchanged.
 # Tag the components this release line actually bumps.
-git tag locus-sqlite-adapter/v0.1.0
-git tag locus-mcp/v0.5.0
-git tag locus-gateway/v0.6.0
-git tag locus-cli/v0.5.0
-git tag locus-durable-object/v0.1.0
+git tag locus-core-rs/v0.5.3
+git tag locus-surreal-adapter/v0.2.0
+git tag locus-wasm/v0.2.0
+git tag locus-mcp/v0.6.0
+git tag locus-gateway/v0.7.0
+git tag locus-cli/v0.6.0
 git push origin \
-  locus-sqlite-adapter/v0.1.0 \
-  locus-mcp/v0.5.0 \
-  locus-gateway/v0.6.0 \
-  locus-cli/v0.5.0 \
-  locus-durable-object/v0.1.0
+  locus-core-rs/v0.5.3 \
+  locus-surreal-adapter/v0.2.0 \
+  locus-wasm/v0.2.0 \
+  locus-mcp/v0.6.0 \
+  locus-gateway/v0.7.0 \
+  locus-cli/v0.6.0
 
-./locus-mcp/build-image.sh ghcr.io/entasislabs/locus-mcp:0.5.0
-docker push ghcr.io/entasislabs/locus-mcp:0.5.0
+./locus-mcp/build-image.sh ghcr.io/entasislabs/locus-mcp:0.6.0
+docker push ghcr.io/entasislabs/locus-mcp:0.6.0
 
-./locus-gateway/build-image.sh ghcr.io/entasislabs/locus-gateway:0.6.0
-docker push ghcr.io/entasislabs/locus-gateway:0.6.0
+./locus-gateway/build-image.sh ghcr.io/entasislabs/locus-gateway:0.7.0
+docker push ghcr.io/entasislabs/locus-gateway:0.7.0
 ```
 
 ## Release notes and change history
