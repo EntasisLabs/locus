@@ -86,7 +86,7 @@ pub struct StoreResponseDto {
 
 pub fn version_dto() -> VersionDto {
     VersionDto {
-        core: "0.5.2",
+        core: "0.5.3",
         sdk: "0.5.1",
         wasm: env!("CARGO_PKG_VERSION"),
     }

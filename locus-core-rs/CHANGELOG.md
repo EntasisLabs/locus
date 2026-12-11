@@ -5,6 +5,17 @@ For historical entries before this split, see ../CHANGELOG.md.
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-11
+
+### Changed
+
+- SurrealQL tag lookup no longer uses `HAVING` or `DISTINCT`, which SurrealDB 4 removed. Match-all counts are filtered in a subquery. Match-any and vocabulary queries group by the selected key. Limited tag queries order by `sync_key` before `LIMIT`.
+- An omitted session id matches both `NONE` and JSON `NULL` in tag queries. SurrealDB 4 binds JSON null as `NULL`.
+
+### Compatibility
+
+- Function signatures are unchanged. These queries are the SurrealDB 4 form of the same tag lookup. `locus-surreal-adapter` 0.2.0 requires this core.
+
 ## [0.5.2] - 2026-10-23
 
 ### Changed
