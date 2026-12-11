@@ -9,6 +9,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 ### Changed
 
 - `version()` DTO reports `core` 0.5.2 and `sdk` 0.5.1.
+- `connect_indxdb_client` and `surrealIndxdbConfig` open `surrealkv://<name>`. SurrealDB 4 persists that database in the origin private file system and copies a same-named IndexedDB database on first open.
 
 ## [0.1.3] - 2026-09-26
 

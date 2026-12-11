@@ -4,6 +4,13 @@ All notable changes to `locus-surreal-adapter` are documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [Unreleased]
+
+### Changed
+
+- `surrealdb` 4.1.0. The `wasm` feature enables `kv-surrealkv` instead of `kv-indxdb`, which SurrealDB 4 removed.
+- Embedded connections honor `SURREAL_EXPERIMENTAL_UPGRADE_FROM_3X=true` (or `1`) and pass it to the engine as `experimental_upgrade_from_3x`. A 3.x SurrealKV directory is not opened, and is not rewritten, until that opt-in is set.
+
 ## [0.1.1] - 2026-08-25
 
 ### Changed
