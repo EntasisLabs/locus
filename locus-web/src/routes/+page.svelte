@@ -67,8 +67,12 @@ locus-cli --storage sqlite --sqlite-path ./memory.sqlite context --session-id se
 			tabLabel: 'Gateway',
 			crateName: 'locus-gateway',
 			description: 'Self-hosted HTTP and gRPC service for multi-agent fleets.',
-			snippetLabel: 'Daemon start',
-			snippet: `locus-gateway --backend sqlite --sqlite-path /var/lib/locus/main.sqlite --http-port 8080 --grpc-port 8081`,
+			snippetLabel: 'Loopback Docker start',
+			snippet: `docker run -d --rm -p 127.0.0.1:8080:8080 -p 127.0.0.1:8081:8081 \\
+  -e LOCUS_GATEWAY_BACKEND=sqlite \\
+  -e LOCUS_GATEWAY_SQLITE_PATH=/data/locus-gateway.sqlite \\
+  -v "$PWD/locus-data:/data" \\
+  ghcr.io/entasislabs/locus-gateway:0.7.0`,
 			readmePath: 'locus-gateway/README.md'
 		}
 	};
