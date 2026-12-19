@@ -6,9 +6,9 @@
 	const mcpCmd = `docker run --rm -i -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-mcp:0.6.0`;
 	const gatewayCmd = `docker run -d --rm -p 8080:8080 -p 8081:8081 -e LOCUS_GATEWAY_BACKEND=sqlite -e LOCUS_GATEWAY_SQLITE_PATH=/data/locus-gateway.sqlite -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:0.7.0`;
 	const sdkCmd = `cargo add locus-sdk locus-core-rs`;
-	const sourceCmd = `LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml
-cargo run -p locus-sdk --example memory_composition
-cargo run -p locus-sdk --example memory_reflex`;
+	const sourceCmd = `cargo run -p locus-sdk --example memory_composition
+cargo run -p locus-sdk --example memory_reflex
+LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 </script>
 
 <svelte:head>
@@ -72,7 +72,10 @@ cargo run -p locus-sdk --example memory_reflex`;
 						<h2>4. From source</h2>
 						<CopyButton text={sourceCmd} />
 					</div>
-					<p>Run the MCP server in memory or boot the local gateway directly from Cargo.</p>
+					<p>
+						Run the SDK examples and start the in-memory MCP server directly from the Cargo
+						workspace.
+					</p>
 					<pre class="code-block"><code>{sourceCmd}</code></pre>
 				</article>
 			</div>
