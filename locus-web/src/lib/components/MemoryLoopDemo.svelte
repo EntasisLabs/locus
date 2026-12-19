@@ -14,19 +14,41 @@
 		const idx = order.indexOf(activeStep);
 		activeStep = order[(idx + 1) % order.length];
 	}
+
+	function handleStepKeydown(event: KeyboardEvent, idx: number) {
+		let nextIdx: number | null = null;
+		if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+			nextIdx = (idx + 1) % steps.length;
+		} else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+			nextIdx = (idx - 1 + steps.length) % steps.length;
+		} else if (event.key === 'Home') {
+			nextIdx = 0;
+		} else if (event.key === 'End') {
+			nextIdx = steps.length - 1;
+		}
+		if (nextIdx === null) return;
+		event.preventDefault();
+		const nextId = steps[nextIdx].id;
+		activeStep = nextId;
+		document.getElementById(`loop-tab-${nextId}`)?.focus();
+	}
 </script>
 
 <div class="loop-card" aria-label="Interactive memory loop preview">
 	<div class="loop-head">
 		<div class="step-tabs" role="tablist" aria-label="Memory loop steps">
-			{#each steps as step (step.id)}
+			{#each steps as step, idx (step.id)}
 				<button
 					type="button"
 					role="tab"
+					id={`loop-tab-${step.id}`}
 					class="step-tab"
 					class:active={activeStep === step.id}
 					aria-selected={activeStep === step.id}
+					aria-controls="loop-panel"
+					tabindex={activeStep === step.id ? 0 : -1}
 					onclick={() => (activeStep = step.id)}
+					onkeydown={(e) => handleStepKeydown(e, idx)}
 				>
 					<span class="step-num">{step.num}</span>
 					<span>{step.label}</span>
@@ -36,7 +58,13 @@
 		<button type="button" class="step-next" onclick={nextStep}>Next step →</button>
 	</div>
 
-	<div class="loop-body">
+	<div
+		class="loop-body"
+		id="loop-panel"
+		role="tabpanel"
+		aria-labelledby={`loop-tab-${activeStep}`}
+		tabindex="0"
+	>
 		{#if activeStep === 'store'}
 			<div class="panel-meta">
 				<span class="tag tag-ice">MCP · store_context</span>

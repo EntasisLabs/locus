@@ -125,6 +125,24 @@
 		const next = (currentIndex + 1) % tierOrder.length;
 		activeTier = tierOrder[next];
 	}
+
+	function handleTierKeydown(event: KeyboardEvent, idx: number) {
+		let nextIdx: number | null = null;
+		if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+			nextIdx = (idx + 1) % tierOrder.length;
+		} else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+			nextIdx = (idx - 1 + tierOrder.length) % tierOrder.length;
+		} else if (event.key === 'Home') {
+			nextIdx = 0;
+		} else if (event.key === 'End') {
+			nextIdx = tierOrder.length - 1;
+		}
+		if (nextIdx === null) return;
+		event.preventDefault();
+		const nextKey = tierOrder[nextIdx];
+		activeTier = nextKey;
+		document.getElementById(`tier-tab-${nextKey}`)?.focus();
+	}
 </script>
 
 <div class="comp-shell">
@@ -134,10 +152,14 @@
 				<button
 					type="button"
 					role="tab"
+					id={`tier-tab-${key}`}
 					class="tier-btn"
 					class:active={activeTier === key}
 					aria-selected={activeTier === key}
+					aria-controls="tier-panel"
+					tabindex={activeTier === key ? 0 : -1}
 					onclick={() => (activeTier = key)}
+					onkeydown={(e) => handleTierKeydown(e, idx)}
 				>
 					<span class="tier-step">{idx + 1}</span>
 					<span>{tierData[key].label}</span>
@@ -172,7 +194,13 @@
 		</div>
 	</div>
 
-	<div class="comp-stage">
+	<div
+		class="comp-stage"
+		id="tier-panel"
+		role="tabpanel"
+		aria-labelledby={`tier-tab-${activeTier}`}
+		tabindex="0"
+	>
 		<div class="stage-head">
 			<h3>{current.headline}</h3>
 			<p>{current.summary}</p>

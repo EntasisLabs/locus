@@ -74,6 +74,24 @@ curl -s http://127.0.0.1:8080/health`,
 	const surfaceOrder: SurfaceId[] = ['mcp', 'sdk', 'gateway', 'cli'];
 	let currentSurface = $derived(surfaces[activeSurface]);
 
+	function handleSurfaceKeydown(event: KeyboardEvent, idx: number) {
+		let nextIdx: number | null = null;
+		if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+			nextIdx = (idx + 1) % surfaceOrder.length;
+		} else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+			nextIdx = (idx - 1 + surfaceOrder.length) % surfaceOrder.length;
+		} else if (event.key === 'Home') {
+			nextIdx = 0;
+		} else if (event.key === 'End') {
+			nextIdx = surfaceOrder.length - 1;
+		}
+		if (nextIdx === null) return;
+		event.preventDefault();
+		const nextId = surfaceOrder[nextIdx];
+		activeSurface = nextId;
+		document.getElementById(`surface-tab-${nextId}`)?.focus();
+	}
+
 	const primitives = [
 		{
 			name: 'find',
@@ -193,14 +211,18 @@ curl -s http://127.0.0.1:8080/health`,
 
 			<div class="surface-layout">
 				<div class="surface-tabs" role="tablist" aria-label="Locus surfaces">
-					{#each surfaceOrder as id (id)}
+					{#each surfaceOrder as id, idx (id)}
 						<button
 							type="button"
 							role="tab"
+							id={`surface-tab-${id}`}
 							class="surface-tab"
 							class:active={activeSurface === id}
 							aria-selected={activeSurface === id}
+							aria-controls="surface-panel"
+							tabindex={activeSurface === id ? 0 : -1}
 							onclick={() => (activeSurface = id)}
+							onkeydown={(e) => handleSurfaceKeydown(e, idx)}
 						>
 							<span class="mono surface-name">{surfaces[id].name}</span>
 							<span class="surface-badge">{surfaces[id].badge}</span>
@@ -208,7 +230,13 @@ curl -s http://127.0.0.1:8080/health`,
 					{/each}
 				</div>
 
-				<div class="surface-panel">
+				<div
+					class="surface-panel"
+					id="surface-panel"
+					role="tabpanel"
+					aria-labelledby={`surface-tab-${activeSurface}`}
+					tabindex="0"
+				>
 					<div class="surface-panel-head">
 						<div>
 							<h3>{currentSurface.summary}</h3>
