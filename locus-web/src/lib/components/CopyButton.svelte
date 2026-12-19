@@ -25,33 +25,31 @@
 	.copy-btn {
 		display: inline-flex;
 		align-items: center;
-		min-height: 30px;
-		padding: 0 10px;
-		border-radius: 5px;
-		border: 1px solid var(--line-strong);
-		background: transparent;
-		color: var(--text-2);
-		font: 500 12px/1 var(--font-code);
+		gap: 6px;
+		padding: 4px 10px;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--locus-border-strong);
+		background: var(--locus-surface-2);
+		color: var(--locus-ink-2);
+		font-family: var(--font-mono);
+		font-size: 11px;
+		line-height: 16px;
+		font-weight: 500;
+		cursor: pointer;
 		transition:
-			border-color 0.15s ease,
-			color 0.15s ease,
-			background 0.15s ease;
+			background-color 140ms ease,
+			border-color 140ms ease,
+			color 140ms ease;
 	}
 
 	.copy-btn:hover {
-		border-color: var(--accent);
-		color: var(--text-1);
+		color: var(--locus-ink-1);
+		border-color: rgba(237, 234, 226, 0.3);
 	}
 
 	.copy-btn.copied {
-		border-color: #15805d;
-		color: #15805d;
-		background: rgba(21, 128, 93, 0.1);
-	}
-
-	:global(.obsidian) .copy-btn.copied {
-		border-color: var(--ok);
-		color: var(--ok);
-		background: rgba(142, 230, 199, 0.12);
+		color: var(--locus-tier-weekly);
+		border-color: rgba(212, 163, 89, 0.45);
+		background: rgba(212, 163, 89, 0.1);
 	}
 </style>

@@ -22,18 +22,18 @@ LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 <AppNav active="quickstart" />
 
 <main>
-	<section class="page-hero obsidian">
+	<section class="page-hero">
 		<div class="shell">
-			<span class="band-eyebrow">Quickstart</span>
+			<span class="eyebrow">Quickstart</span>
 			<h1>Run Locus in two minutes.</h1>
-			<p class="band-lede">
+			<p class="section-lede">
 				Start with the containerized MCP server to give an agent persistent memory right away, then
 				add the Rust SDK or HTTP/gRPC gateway when you want deeper integration.
 			</p>
 		</div>
 	</section>
 
-	<section class="band">
+	<section class="section">
 		<div class="shell">
 			<div class="qs-grid">
 				<article class="qs-card">
@@ -44,7 +44,7 @@ LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 					<p>
 						Fastest path for Claude, Cursor, and MCP clients. Mount <code>/data</code> to persist state.
 					</p>
-					<pre class="code-block"><code>{mcpCmd}</code></pre>
+					<pre class="code-frame"><code>{mcpCmd}</code></pre>
 				</article>
 
 				<article class="qs-card">
@@ -52,8 +52,8 @@ LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 						<h2>2. Rust SDK in-process</h2>
 						<CopyButton text={sdkCmd} />
 					</div>
-					<p>Embed the same recall, explain, and System 1 reflex primitives directly in Rust.</p>
-					<pre class="code-block"><code>{sdkCmd}</code></pre>
+					<p>Embed the same recall, explain, and compression primitives directly in Rust.</p>
+					<pre class="code-frame"><code>{sdkCmd}</code></pre>
 				</article>
 
 				<article class="qs-card">
@@ -62,9 +62,10 @@ LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 						<CopyButton text={gatewayCmd} />
 					</div>
 					<p>
-						HTTP listens on <code>:8080</code> and gRPC on <code>:8081</code> for multi-language stacks.
+						HTTP listens on <code>:8080</code> and gRPC on <code>:8081</code> with SQLite persisted
+						in <code>/data</code>.
 					</p>
-					<pre class="code-block"><code>{gatewayCmd}</code></pre>
+					<pre class="code-frame"><code>{gatewayCmd}</code></pre>
 				</article>
 
 				<article class="qs-card">
@@ -76,7 +77,7 @@ LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 						Run the SDK examples and start the in-memory MCP server directly from the Cargo
 						workspace.
 					</p>
-					<pre class="code-block"><code>{sourceCmd}</code></pre>
+					<pre class="code-frame"><code>{sourceCmd}</code></pre>
 				</article>
 			</div>
 
@@ -92,7 +93,7 @@ LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 				<article class="next-card">
 					<h3>Read next</h3>
 					<div class="next-links">
-						<a href={resolve('/deployment-operations')} class="btn btn-dark">Deploy & Ops</a>
+						<a href={resolve('/deployment-operations')} class="btn btn-primary">Deploy &amp; Ops</a>
 						<a href={resolve('/docs')} class="btn btn-secondary">Docs hub</a>
 					</div>
 				</article>
@@ -103,7 +104,11 @@ LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 
 <footer class="site-footer">
 	<div class="shell site-footer-inner">
-		<span>Locus Quickstart · Apache-2.0</span>
+		<div class="footer-brand">
+			<span>Locus</span>
+			<span class="sep">·</span>
+			<span class="org">Entasis Labs</span>
+		</div>
 		<div class="site-footer-links">
 			<a href={resolve('/')}>Home</a>
 			<a href={resolve('/deployment-operations')}>Deploy</a>
@@ -114,27 +119,29 @@ LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 
 <style>
 	.page-hero {
-		padding: clamp(44px, 5vw, 72px) 0;
+		padding: clamp(44px, 5vw, 72px) 0 48px;
 	}
 
 	.page-hero h1 {
-		font-size: clamp(36px, 4.4vw, 54px);
+		font-size: clamp(36px, 4.4vw, 52px);
+		line-height: 1.08;
 		font-weight: 600;
-		color: var(--frost);
+		letter-spacing: -0.03em;
+		color: var(--locus-ink-1);
 	}
 
 	.qs-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 20px;
+		gap: 16px;
 	}
 
 	.qs-card {
 		min-width: 0;
-		background: var(--card-elevated);
-		border: 1px solid var(--line-strong);
-		border-radius: 10px;
-		padding: 22px;
+		background: var(--locus-surface-1);
+		border: 1px solid var(--locus-border);
+		border-radius: var(--radius-lg);
+		padding: 20px;
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
@@ -148,44 +155,48 @@ LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
 	}
 
 	.qs-card h2 {
-		font-size: 20px;
+		font-size: 18px;
+		line-height: 24px;
 		font-weight: 600;
-		color: var(--text-1);
+		color: var(--locus-ink-1);
 	}
 
 	.qs-card p {
-		font-size: 14.5px;
-		color: var(--text-2);
+		font-size: 14px;
+		line-height: 22px;
+		color: var(--locus-ink-2);
 	}
 
 	.next-row {
-		margin-top: 24px;
+		margin-top: 20px;
 		display: grid;
-		grid-template-columns: 1.2fr 0.8fr;
-		gap: 20px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
 	}
 
 	.next-card {
-		background: var(--card);
-		border: 1px solid var(--line);
-		border-radius: 10px;
-		padding: 22px;
+		background: var(--locus-surface-1);
+		border: 1px solid var(--locus-border);
+		border-radius: var(--radius-lg);
+		padding: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
 	}
 
 	.next-card h3 {
-		font-size: 18px;
+		font-size: 16px;
 		font-weight: 600;
-		margin-bottom: 12px;
+		color: var(--locus-ink-1);
 	}
 
 	.next-card ol {
-		margin: 0;
-		padding-left: 20px;
+		padding-left: 18px;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
-		font-size: 14px;
-		color: var(--text-2);
+		gap: 6px;
+		font-size: 13px;
+		color: var(--locus-ink-2);
 	}
 
 	.next-links {
