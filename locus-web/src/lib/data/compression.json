@@ -1,0 +1,66 @@
+{
+	"explain": {
+		"fallbackReason": "natural language query matched content terms in scoped nodes",
+		"fallbackTriggered": true,
+		"retrievalPath": "lexical_fallback",
+		"scoring": {
+			"alpha": 0.699999988079071,
+			"beta": 0.30000001192092896,
+			"fallbackPolicy": "always",
+			"gamma": 0.0,
+			"lexicalWeight": 0.0,
+			"resonanceWeight": 1.0,
+			"semanticWeight": 0.0,
+			"strictness": "balanced"
+		},
+		"stages": [
+			{
+				"count": 1,
+				"stage": "primary_retrieval"
+			},
+			{
+				"count": 1,
+				"stage": "after_common_filter"
+			},
+			{
+				"count": 1,
+				"stage": "lexical_scan"
+			},
+			{
+				"count": 1,
+				"stage": "lexical_filter"
+			}
+		]
+	},
+	"node": "⊕⟨ { trigger: manual, response_format: temporal_node, origin_session: \"import-review\", compression_depth: 1, parent_node: null, prime: { attractor_config: { stability: 0.9, friction: 0.2, logic: 0.98, autonomy: 0.85 }, context_summary: \"Import review\", relevant_tier: monthly, retrieval_budget: 5 } } ⟩\n⦿⟨ { timestamp: \"2026-04-30T12:00:00+00:00\", tier: monthly, session_id: \"import-review\", schema_version: \"sttp-1.2\", user_avec: { stability: 0.9, friction: 0.2, logic: 0.98, autonomy: 0.85, psi: 2.93 }, model_avec: { stability: 0.9, friction: 0.2, logic: 0.98, autonomy: 0.85, psi: 2.93 } } ⟩\n◈⟨ { decision(1.00): \"Reject malformed payloads before storage to prevent partial writes\" } ⟩\n⍉⟨ { rho: 0.95, kappa: 0.94, psi: 2.93, compression_avec: { stability: 0.9, friction: 0.2, logic: 0.98, autonomy: 0.85, psi: 2.93 } } ⟩",
+	"notes": [
+		"We reproduced a timeout while importing the archive",
+		"An incomplete record made it into the search index",
+		"Reject malformed payloads before storage to prevent partial writes",
+		"We added a regression test for malformed payloads",
+		"The import now reports rejected payloads in the log"
+	],
+	"passes": [
+		{
+			"points": [
+				"Reject malformed payloads before storage to prevent partial writes",
+				"We added a regression test for malformed payloads",
+				"The import now reports rejected payloads in the log"
+			],
+			"tier": "daily"
+		},
+		{
+			"points": [
+				"Reject malformed payloads before storage to prevent partial writes",
+				"We added a regression test for malformed payloads"
+			],
+			"tier": "weekly"
+		},
+		{
+			"points": ["Reject malformed payloads before storage to prevent partial writes"],
+			"tier": "monthly"
+		}
+	],
+	"query": "malformed payloads",
+	"retrieved": 1
+}

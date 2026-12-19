@@ -1,273 +1,187 @@
 <script lang="ts">
+	import demo from '$lib/data/compression.json';
 	import { resolve } from '$app/paths';
+	import GuideHero from '$lib/components/GuideHero.svelte';
 	import AppNav from '$lib/components/AppNav.svelte';
+	import CodeSample from '$lib/components/CodeSample.svelte';
+	import { mcpConfig, mcpDownload, storeArgs, recallArgs, reproduce } from '$lib/data/examples';
+	const extract = 'tar -xzf locus-mcp-0.6.0-linux-x64.tar.gz\npwd';
+	const build =
+		'git clone https://github.com/EntasisLabs/locus.git\ncd locus\ncargo build --locked --release -p locus-mcp';
 </script>
 
 <svelte:head>
-	<title>Locus Quickstart | Locus</title>
+	<title>Quickstart | Locus</title>
 	<meta
 		name="description"
-		content="Quickstart guide for Locus: run MCP, gateway, SDK examples, and local development flows."
+		content="Connect Locus to an MCP client, save a decision in SQLite and retrieve it from a new chat."
 	/>
 </svelte:head>
-
-<div class="reading-veil"></div>
 <AppNav active="quickstart" />
-
-<main class="wrap">
-	<section class="hero">
-		<div class="kicker">Quickstart</div>
-		<h1>Run Locus in minutes.</h1>
-		<p class="lead">
-			Pick your path: containerized MCP, gateway service mode, or source-driven local development.
-			Everything below is tuned for fast first success.
-		</p>
-	</section>
-
-	<section class="grid">
-		<article class="card">
-			<h3>MCP via image</h3>
-			<p>Fastest path for assistant tools and non-code workflows.</p>
-			<pre
-				class="cmd">docker run --rm -i -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-mcp:0.1.0</pre>
-		</article>
-		<article class="card">
-			<h3>Gateway via image</h3>
-			<p>Run HTTP and gRPC endpoints for application integration.</p>
-			<pre
-				class="cmd">docker run --rm -p 8080:8080 -p 8081:8081 -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:2.0.0</pre>
-		</article>
-		<article class="card">
-			<h3>Source (dev)</h3>
-			<p>Local runtime for implementation and debugging work.</p>
-			<pre class="cmd">LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml
-cargo run --manifest-path locus-gateway/Cargo.toml</pre>
-		</article>
-		<article class="card">
-			<h3>SDK examples</h3>
-			<p>Validate core memory composition and provider patterns.</p>
-			<pre class="cmd">cargo run -p locus-sdk --example provider_registry_setup
-cargo run -p locus-sdk --example memory_composition
-cargo run -p locus-sdk --example recursive_composite_pipeline</pre>
-		</article>
-	</section>
-
-	<section class="row">
-		<article class="box">
-			<h2>Release-safe baseline</h2>
-			<ol class="list">
-				<li>Run workspace checks: <code>cargo check --workspace</code>.</li>
-				<li>Run tests: <code>cargo test --workspace</code>.</li>
-				<li>Build SDK examples: <code>cargo check --examples -p locus-sdk</code>.</li>
-				<li>Use mounted data paths for persistence separation.</li>
-			</ol>
-		</article>
-		<article class="box">
-			<h2>Read next</h2>
+<main>
+	<GuideHero recall title="Give your agent a memory it can come back to.">
+		<p class="section-lede">
+			Save one decision in SQLite, then retrieve it in a fresh chat. You’ll need an MCP client that
+			can launch local commands and a writable folder for the database.
+		</p></GuideHero
+	>
+	<div class="walkthrough shell">
+		<section>
+			<h2>1. Get the MCP server</h2>
+			<p>
+				On Linux x64, download the release and extract it in the folder where you want to keep
+				Locus. Run <code>pwd</code> there to get the full folder path.
+			</p>
+			<a rel="external" href={mcpDownload} class="btn btn-primary"
+				>Download MCP 0.6.0 · Linux x64 ↓</a
+			>
+			<CodeSample label="Extract the Linux release" text={extract} />
+			<details>
+				<summary>Build from source on other platforms</summary>
+				<p>
+					Install Git, stable Rust and your platform’s native build tools. The release build
+					includes the SurrealDB backend, so allow space for a large build even when using SQLite.
+				</p>
+				<CodeSample text={build} label="MCP source build" />
+				<p>
+					Use the binary at <code>target/release/locus-mcp</code> in your checkout. On Windows,
+					include the <code>.exe</code> extension.
+				</p>
+			</details>
+		</section>
+		<section>
+			<h2>2. Connect your client</h2>
+			<p>
+				Merge the <code>locus</code> entry into your client’s <code>mcpServers</code> configuration.
+				Replace both <code>/path/to</code> prefixes with absolute paths. The database folder must exist.
+				Locus creates the SQLite file.
+			</p>
+			<CodeSample label="MCP client configuration" text={mcpConfig} />
+			<p>
+				Restart your client. It launches Locus and talks to it over standard input and output.
+				Running the binary by itself leaves it waiting for a request.
+			</p>
+			<p>
+				Ask the client to call <code>get_schema</code> with no arguments. A connected server
+				responds with a four-layer example beginning with <code>⊕</code>.
+			</p>
+		</section>
+		<section>
+			<h2>3. Save the import rule</h2>
+			<p>
+				Ask your client to call <code>store_context</code> with these exact arguments. The node contains
+				the decision from the compression demo.
+			</p>
+			<CodeSample label="store_context arguments" text={storeArgs} />
+			<p>
+				Look for <code>"valid": true</code> and a <code>node_id</code>. If validation fails, check
+				that the client preserved the symbols, quotes and line breaks.
+			</p>
+		</section>
+		<section>
+			<h2>4. Recall it in a new chat</h2>
+			<p>
+				Restart your client to reconnect to the same file. In a new chat, ask it to call <code
+					>get_context</code
+				> with these arguments.
+			</p>
+			<CodeSample label="get_context arguments" text={recallArgs} />
+			<p>
+				Open the tool result and check <code>nodes</code>. In a fresh store, one node should contain
+				this decision.
+			</p>
+			<blockquote>{demo.passes[demo.passes.length - 1].points[0]}</blockquote>
+			<p>
+				If you see zero results, check that the SQLite path is unchanged and the session ID is <code
+					>import-review</code
+				>.
+			</p>
+		</section>
+		<section>
+			<h2>Run the compression step in Rust</h2>
+			<p>
+				The MCP walkthrough starts with the compressed node. To see how the SDK picks that sentence
+				from five notes, run this from the root of a <a href="https://github.com/EntasisLabs/locus"
+					>Locus checkout</a
+				> with Rust installed. It uses a separate in-memory store.
+			</p>
+			<CodeSample label="Compression walkthrough" text={reproduce} />
 			<div class="links">
-				<a href={resolve('/deployment-operations')}>Deployment and Ops page</a>
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href="/docs/deployment.md">Deployment Markdown</a>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href="/docs/examples.md">Examples Markdown</a>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href="/docs/integration.md">Integration Markdown</a>
+				<a href={`${resolve('/')}#surfaces`}>CLI and gateway →</a>
+				<a href={resolve('/deployment-operations')}>Deployment →</a>
+				<a href={resolve('/docs')}>Docs →</a>
 			</div>
-		</article>
-	</section>
+		</section>
+	</div>
 </main>
 
-<footer class="wrap">
-	Locus Quickstart · Apache-2.0 · <a href={resolve('/')}>Back to landing</a> ·
-	<a href={resolve('/docs')}>Docs hub</a>
-</footer>
-
 <style>
-	:global(body) {
-		font-family: 'Syne', 'Avenir Next', sans-serif;
-		background:
-			radial-gradient(1200px 500px at 20% -10%, rgba(139, 110, 196, 0.15), transparent),
-			radial-gradient(900px 500px at 80% 120%, rgba(77, 191, 160, 0.1), transparent), #04030d;
-		color: rgba(255, 255, 255, 0.86);
-		line-height: 1.7;
+	.walkthrough {
+		max-width: 800px;
+		padding-bottom: 80px;
 	}
-
-	.reading-veil {
-		position: fixed;
-		inset: 0;
-		pointer-events: none;
-		z-index: 0;
-		background:
-			radial-gradient(circle at 50% 16%, rgba(8, 9, 12, 0.14), transparent 30%),
-			linear-gradient(
-				180deg,
-				rgba(8, 9, 12, 0.22),
-				rgba(8, 9, 12, 0.36) 45%,
-				rgba(8, 9, 12, 0.48) 100%
-			);
+	section:first-child {
+		margin-top: 0;
 	}
-
-	main,
-	footer {
-		position: relative;
-		z-index: 1;
-	}
-
-	.wrap {
-		max-width: 1100px;
-		margin: 0 auto;
-		padding: 0 24px;
-	}
-
-	.hero {
-		padding: 122px 0 44px;
-		animation: fadeUp 0.8s ease both;
-	}
-
-	.kicker {
-		font-family: 'JetBrains Mono', monospace;
-		font-size: 11px;
-		letter-spacing: 0.18em;
-		color: #4dbfa0;
-		text-transform: uppercase;
-	}
-
-	h1 {
-		font-family: 'DM Serif Display', Georgia, serif;
-		font-size: clamp(40px, 7vw, 72px);
-		line-height: 1.02;
-		margin: 12px 0 14px;
-	}
-
-	.lead {
-		max-width: 62ch;
-		color: rgba(255, 255, 255, 0.62);
-		font-size: 18px;
-	}
-
-	.grid {
+	section {
+		margin-top: 48px;
+		padding-top: 40px;
+		border-top: 1px solid var(--locus-border-strong);
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16px;
-		margin: 28px 0 50px;
-		animation: fadeUp 0.8s ease both;
-		animation-delay: 0.1s;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 20px;
 	}
-
-	.card,
-	.box {
-		background: #0c0a1e;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 8px;
-		padding: 18px;
-		backdrop-filter: blur(6px);
-		transition:
-			transform 0.2s,
-			border-color 0.2s,
-			background 0.2s;
+	h2 {
+		font-size: clamp(24px, 3vw, 30px);
+		line-height: 1.2;
+		letter-spacing: -0.025em;
+		font-weight: 600;
 	}
-
-	.card:hover,
-	.box:hover {
-		transform: translateY(-2px);
-		border-color: rgba(255, 255, 255, 0.26);
-		background: rgba(18, 16, 42, 0.85);
+	p {
+		color: var(--locus-ink-2);
+		overflow-wrap: anywhere;
 	}
-
-	.card h3 {
-		font-family: 'DM Serif Display', Georgia, serif;
-		font-size: 30px;
-		margin-bottom: 8px;
+	code {
+		font-size: 0.9em;
+		color: var(--locus-ink-1);
 	}
-
-	.card p {
-		color: rgba(255, 255, 255, 0.62);
+	.btn {
+		justify-self: start;
+		white-space: normal;
+		text-align: center;
 	}
-
-	.cmd {
-		margin-top: 12px;
-		background: #12102a;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 6px;
-		padding: 12px;
-		overflow: auto;
-		font-family: 'JetBrains Mono', monospace;
-		font-size: 13px;
-		line-height: 1.55;
-		color: rgba(255, 255, 255, 0.88);
+	summary {
+		cursor: pointer;
+		min-height: 44px;
+		padding: 10px 0;
+		color: var(--locus-tier-monthly);
 	}
-
-	.row {
-		display: grid;
-		grid-template-columns: 1.2fr 0.8fr;
-		gap: 16px;
-		margin-bottom: 40px;
-		animation: fadeUp 0.8s ease both;
-		animation-delay: 0.2s;
+	details p {
+		margin: 16px 0;
 	}
-
-	.box h2 {
-		font-family: 'DM Serif Display', Georgia, serif;
-		font-size: 34px;
-		margin-bottom: 10px;
+	blockquote {
+		font-size: 23px;
+		line-height: 1.4;
+		color: var(--locus-tier-monthly);
+		letter-spacing: -0.02em;
+		text-wrap: balance;
 	}
-
-	.list {
-		padding-left: 18px;
-		color: rgba(255, 255, 255, 0.62);
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 24px;
 	}
-
-	.list li {
-		margin: 6px 0;
-	}
-
 	.links a {
-		display: inline-block;
-		margin: 4px 10px 0 0;
-		padding: 8px 10px;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 6px;
-		text-decoration: none;
-		font-size: 13px;
-		color: rgba(255, 255, 255, 0.62);
+		display: inline-flex;
+		min-height: 44px;
+		align-items: center;
 	}
-
-	.links a:hover {
-		color: rgba(255, 255, 255, 0.9);
-		border-color: rgba(255, 255, 255, 0.3);
+	a:not(.btn) {
+		color: var(--locus-tier-monthly);
 	}
-
-	footer {
-		padding: 26px 24px 40px;
-		border-top: 1px solid rgba(255, 255, 255, 0.12);
-		color: rgba(255, 255, 255, 0.62);
-		font-size: 13px;
-	}
-
-	footer a {
-		color: rgba(255, 255, 255, 0.82);
-		text-decoration: none;
-	}
-
-	@keyframes fadeUp {
-		from {
-			opacity: 0;
-			transform: translateY(12px);
-		}
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-
-	@media (max-width: 900px) {
-		.grid,
-		.row {
-			grid-template-columns: 1fr;
-		}
-
-		.lead {
-			font-size: 16px;
-		}
+	a:not(.btn):hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
 	}
 </style>

@@ -1,22 +1,19 @@
-# sv
+# Locus website
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+## Reproduce the homepage
 
-## Creating a project
+Run `node scripts/verify-compression.mjs` from `locus-web` with Rust installed. It runs the SDK example in the parent workspace and checks the notes, point selections, canonical STTP record and retrieval trace against `src/lib/data/compression.json`.
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+To update the recording after an intentional SDK change, run these commands from the repository root and inspect the diff.
 
 ```sh
-# recreate this project
-npx sv@0.15.2 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" playwright --no-download-check --install npm locus-web
+cargo run --locked -q -p locus-sdk --no-default-features --example compression_walkthrough > locus-web/src/lib/data/compression.json
+cd locus-web
+npx prettier --write src/lib/data/compression.json
+node scripts/verify-compression.mjs
 ```
+
+The daily, weekly and monthly settings are three independent point limits on the same notes. Only the final decision is written to the in-memory store.
 
 ## Developing
 
