@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.svg';
+	import '$lib/styles/theme.css';
 
 	let { children } = $props();
 
@@ -8,14 +9,15 @@
 	const siteUrl = 'https://locus.black';
 	const defaultOgImage = `${siteUrl}/locus_final_transparent.png`;
 	const canonicalHref = $derived(`${siteUrl}${page.url.pathname}`);
-	const organizationJsonLd = JSON.stringify({
-		'@context': 'https://schema.org',
-		'@type': 'Organization',
-		name: 'Locus',
-		url: siteUrl,
-		logo: defaultOgImage,
-		sameAs: ['https://github.com/entasislabs/locus']
-	});
+	const organizationJsonLdScript =
+		`<script type="application/ld+json">${JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'Organization',
+			name: 'Locus',
+			url: siteUrl,
+			logo: defaultOgImage,
+			sameAs: ['https://github.com/entasislabs/locus']
+		})}</scr` + 'ipt>';
 </script>
 
 <svelte:head>
@@ -28,7 +30,8 @@
 	<meta name="twitter:image" content={defaultOgImage} />
 	<meta name="twitter:site" content="@entasislabs" />
 	<meta name="twitter:creator" content="@entasislabs" />
-	<script type="application/ld+json">{organizationJsonLd}</script>
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html organizationJsonLdScript}
 </svelte:head>
 
 {@render children()}

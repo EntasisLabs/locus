@@ -1,0 +1,247 @@
+/* Tokens follow the Stasis / Dispositor family (silver and ice, obsidian and porcelain). */
+:root {
+	--font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	--midnight: #0b0d11;
+	--code-bg: #10141b;
+	--graphite: #12161c;
+	--steel: #505b69;
+	--platinum: #c4cbd6;
+	--frost: #f3f6fa;
+	--ice: #a0dcff;
+	--ok: #8ee6c7;
+	--warn: #f0c987;
+	--fail: #ff9caa;
+
+	/* Porcelain reading surfaces */
+	--background: #f8fafc;
+	--foreground: #12161c;
+	--card: #eff3f7;
+	--card-elevated: #ffffff;
+	--muted: #e9eef4;
+	--accent: #225e8d;
+	--accent-soft: #deebf7;
+	--text-1: #12161c;
+	--text-2: #505b69;
+	--text-3: #606c7c;
+	--line: rgba(27, 45, 68, 0.11);
+	--line-strong: rgba(27, 45, 68, 0.22);
+}
+
+/* Obsidian: dark bands for machinery, code, and interactive demos. */
+.obsidian {
+	--background: var(--midnight);
+	--foreground: var(--frost);
+	--card: var(--code-bg);
+	--card-elevated: #151b24;
+	--muted: #181e27;
+	--accent: var(--ice);
+	--accent-soft: #172938;
+	--text-1: var(--frost);
+	--text-2: #b4bcc8;
+	--text-3: #8a94a3;
+	--line: rgba(196, 203, 214, 0.14);
+	--line-strong: rgba(196, 203, 214, 0.28);
+	background: var(--background);
+	color: var(--text-1);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	scroll-padding-top: 84px;
+	background-color: var(--midnight);
+}
+
+body {
+	margin: 0;
+	background-color: var(--background);
+	color: var(--foreground);
+	font: 16px/1.6 var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	overflow-x: hidden;
+}
+
+code,
+pre,
+.mono {
+	font-family: var(--font-code);
+}
+
+h1,
+h2,
+h3,
+h4 {
+	letter-spacing: -0.028em;
+	text-wrap: balance;
+	margin: 0;
+}
+
+p {
+	margin: 0;
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	font-family: inherit;
+}
+
+button:not(:disabled) {
+	cursor: pointer;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+
+.shell {
+	width: 100%;
+	max-width: 1160px;
+	margin: 0 auto;
+	padding: 0 clamp(20px, 4vw, 48px);
+}
+
+.band {
+	padding: clamp(56px, 7.5vw, 104px) 0;
+	background: var(--background);
+	color: var(--text-1);
+	border-top: 1px solid var(--line);
+}
+
+.band-eyebrow {
+	font: 500 12px/1.4 var(--font-code);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--accent);
+	margin-bottom: 12px;
+	display: block;
+}
+
+.band h2 {
+	font-size: clamp(32px, 4vw, 52px);
+	font-weight: 600;
+	line-height: 1.07;
+	max-width: 24ch;
+	color: var(--text-1);
+}
+
+.band-lede {
+	margin-top: 16px;
+	max-width: 62ch;
+	font-size: clamp(16px, 1.3vw, 18px);
+	line-height: 1.6;
+	color: var(--text-2);
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 18px;
+	border-radius: 6px;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	border: 1px solid transparent;
+	transition:
+		background 0.16s ease,
+		color 0.16s ease,
+		border-color 0.16s ease,
+		transform 0.16s ease;
+}
+
+.btn-primary {
+	background: var(--frost);
+	color: var(--midnight);
+}
+
+.btn-primary:hover {
+	background: var(--ice);
+}
+
+.btn-secondary {
+	background: transparent;
+	color: var(--text-1);
+	border-color: var(--line-strong);
+}
+
+.btn-secondary:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.btn-dark {
+	background: var(--graphite);
+	color: var(--frost);
+}
+
+.btn-dark:hover {
+	background: var(--accent);
+}
+
+.code-block {
+	position: relative;
+	background: var(--code-bg);
+	color: var(--frost);
+	border: 1px solid rgba(196, 203, 214, 0.16);
+	border-radius: 8px;
+	padding: 14px 16px;
+	font: 400 13px/1.6 var(--font-code);
+	overflow-x: auto;
+	margin: 0;
+}
+
+.site-footer {
+	background: var(--midnight);
+	color: #9aa3b0;
+	border-top: 1px solid rgba(196, 203, 214, 0.14);
+	padding: 40px 0;
+	font-size: 14px;
+}
+
+.site-footer-inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.site-footer-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+}
+
+.site-footer a {
+	color: var(--platinum);
+	text-decoration: none;
+}
+
+.site-footer a:hover {
+	color: var(--ice);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

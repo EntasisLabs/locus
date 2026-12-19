@@ -1,273 +1,200 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import AppNav from '$lib/components/AppNav.svelte';
+	import CopyButton from '$lib/components/CopyButton.svelte';
+
+	const mcpCmd = `docker run --rm -i -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-mcp:0.6.0`;
+	const gatewayCmd = `docker run --rm -p 8080:8080 -p 8081:8081 -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:0.7.0`;
+	const sdkCmd = `cargo add locus-sdk locus-core-rs
+cargo run -p locus-sdk --example memory_composition
+cargo run -p locus-sdk --example memory_reflex`;
+	const sourceCmd = `LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml
+cargo run --manifest-path locus-gateway/Cargo.toml`;
 </script>
 
 <svelte:head>
-	<title>Locus Quickstart | Locus</title>
+	<title>Quickstart | Locus</title>
 	<meta
 		name="description"
-		content="Quickstart guide for Locus: run MCP, gateway, SDK examples, and local development flows."
+		content="Quickstart guide for Locus: run the MCP Docker image, Rust SDK, HTTP/gRPC gateway, or local source workspace."
 	/>
 </svelte:head>
 
-<div class="reading-veil"></div>
 <AppNav active="quickstart" />
 
-<main class="wrap">
-	<section class="hero">
-		<div class="kicker">Quickstart</div>
-		<h1>Run Locus in minutes.</h1>
-		<p class="lead">
-			Pick your path: containerized MCP, gateway service mode, or source-driven local development.
-			Everything below is tuned for fast first success.
-		</p>
+<main>
+	<section class="page-hero obsidian">
+		<div class="shell">
+			<span class="band-eyebrow">Quickstart</span>
+			<h1>Run Locus in two minutes.</h1>
+			<p class="band-lede">
+				Start with the containerized MCP server to give an agent persistent memory right away, then
+				add the Rust SDK or HTTP/gRPC gateway when you want deeper integration.
+			</p>
+		</div>
 	</section>
 
-	<section class="grid">
-		<article class="card">
-			<h3>MCP via image</h3>
-			<p>Fastest path for assistant tools and non-code workflows.</p>
-			<pre
-				class="cmd">docker run --rm -i -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-mcp:0.1.0</pre>
-		</article>
-		<article class="card">
-			<h3>Gateway via image</h3>
-			<p>Run HTTP and gRPC endpoints for application integration.</p>
-			<pre
-				class="cmd">docker run --rm -p 8080:8080 -p 8081:8081 -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:2.0.0</pre>
-		</article>
-		<article class="card">
-			<h3>Source (dev)</h3>
-			<p>Local runtime for implementation and debugging work.</p>
-			<pre class="cmd">LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml
-cargo run --manifest-path locus-gateway/Cargo.toml</pre>
-		</article>
-		<article class="card">
-			<h3>SDK examples</h3>
-			<p>Validate core memory composition and provider patterns.</p>
-			<pre class="cmd">cargo run -p locus-sdk --example provider_registry_setup
-cargo run -p locus-sdk --example memory_composition
-cargo run -p locus-sdk --example recursive_composite_pipeline</pre>
-		</article>
-	</section>
+	<section class="band">
+		<div class="shell">
+			<div class="qs-grid">
+				<article class="qs-card">
+					<div class="qs-head">
+						<h2>1. MCP via Docker</h2>
+						<CopyButton text={mcpCmd} />
+					</div>
+					<p>
+						Fastest path for Claude, Cursor, and MCP clients. Mount <code>/data</code> to persist state.
+					</p>
+					<pre class="code-block"><code>{mcpCmd}</code></pre>
+				</article>
 
-	<section class="row">
-		<article class="box">
-			<h2>Release-safe baseline</h2>
-			<ol class="list">
-				<li>Run workspace checks: <code>cargo check --workspace</code>.</li>
-				<li>Run tests: <code>cargo test --workspace</code>.</li>
-				<li>Build SDK examples: <code>cargo check --examples -p locus-sdk</code>.</li>
-				<li>Use mounted data paths for persistence separation.</li>
-			</ol>
-		</article>
-		<article class="box">
-			<h2>Read next</h2>
-			<div class="links">
-				<a href={resolve('/deployment-operations')}>Deployment and Ops page</a>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href="/docs/deployment.md">Deployment Markdown</a>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href="/docs/examples.md">Examples Markdown</a>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href="/docs/integration.md">Integration Markdown</a>
+				<article class="qs-card">
+					<div class="qs-head">
+						<h2>2. Rust SDK in-process</h2>
+						<CopyButton text={sdkCmd} />
+					</div>
+					<p>Embed the same recall, explain, and System 1 reflex primitives directly in Rust.</p>
+					<pre class="code-block"><code>{sdkCmd}</code></pre>
+				</article>
+
+				<article class="qs-card">
+					<div class="qs-head">
+						<h2>3. Gateway (HTTP + gRPC)</h2>
+						<CopyButton text={gatewayCmd} />
+					</div>
+					<p>
+						HTTP listens on <code>:8080</code> and gRPC on <code>:8081</code> for multi-language stacks.
+					</p>
+					<pre class="code-block"><code>{gatewayCmd}</code></pre>
+				</article>
+
+				<article class="qs-card">
+					<div class="qs-head">
+						<h2>4. From source</h2>
+						<CopyButton text={sourceCmd} />
+					</div>
+					<p>Run the MCP server in memory or boot the local gateway directly from Cargo.</p>
+					<pre class="code-block"><code>{sourceCmd}</code></pre>
+				</article>
 			</div>
-		</article>
+
+			<div class="next-row">
+				<article class="next-card">
+					<h3>Workspace verification</h3>
+					<ol>
+						<li><code>cargo check --workspace</code></li>
+						<li><code>cargo test --workspace</code></li>
+						<li><code>cargo check --examples -p locus-sdk</code></li>
+					</ol>
+				</article>
+				<article class="next-card">
+					<h3>Read next</h3>
+					<div class="next-links">
+						<a href={resolve('/deployment-operations')} class="btn btn-dark">Deploy & Ops</a>
+						<a href={resolve('/docs')} class="btn btn-secondary">Docs hub</a>
+					</div>
+				</article>
+			</div>
+		</div>
 	</section>
 </main>
 
-<footer class="wrap">
-	Locus Quickstart · Apache-2.0 · <a href={resolve('/')}>Back to landing</a> ·
-	<a href={resolve('/docs')}>Docs hub</a>
+<footer class="site-footer">
+	<div class="shell site-footer-inner">
+		<span>Locus Quickstart · Apache-2.0</span>
+		<div class="site-footer-links">
+			<a href={resolve('/')}>Home</a>
+			<a href={resolve('/deployment-operations')}>Deploy</a>
+			<a href={resolve('/docs')}>Docs</a>
+		</div>
+	</div>
 </footer>
 
 <style>
-	:global(body) {
-		font-family: 'Syne', 'Avenir Next', sans-serif;
-		background:
-			radial-gradient(1200px 500px at 20% -10%, rgba(139, 110, 196, 0.15), transparent),
-			radial-gradient(900px 500px at 80% 120%, rgba(77, 191, 160, 0.1), transparent), #04030d;
-		color: rgba(255, 255, 255, 0.86);
-		line-height: 1.7;
+	.page-hero {
+		padding: clamp(44px, 5vw, 72px) 0;
 	}
 
-	.reading-veil {
-		position: fixed;
-		inset: 0;
-		pointer-events: none;
-		z-index: 0;
-		background:
-			radial-gradient(circle at 50% 16%, rgba(8, 9, 12, 0.14), transparent 30%),
-			linear-gradient(
-				180deg,
-				rgba(8, 9, 12, 0.22),
-				rgba(8, 9, 12, 0.36) 45%,
-				rgba(8, 9, 12, 0.48) 100%
-			);
+	.page-hero h1 {
+		font-size: clamp(36px, 4.4vw, 54px);
+		font-weight: 600;
+		color: var(--frost);
 	}
 
-	main,
-	footer {
-		position: relative;
-		z-index: 1;
-	}
-
-	.wrap {
-		max-width: 1100px;
-		margin: 0 auto;
-		padding: 0 24px;
-	}
-
-	.hero {
-		padding: 122px 0 44px;
-		animation: fadeUp 0.8s ease both;
-	}
-
-	.kicker {
-		font-family: 'JetBrains Mono', monospace;
-		font-size: 11px;
-		letter-spacing: 0.18em;
-		color: #4dbfa0;
-		text-transform: uppercase;
-	}
-
-	h1 {
-		font-family: 'DM Serif Display', Georgia, serif;
-		font-size: clamp(40px, 7vw, 72px);
-		line-height: 1.02;
-		margin: 12px 0 14px;
-	}
-
-	.lead {
-		max-width: 62ch;
-		color: rgba(255, 255, 255, 0.62);
-		font-size: 18px;
-	}
-
-	.grid {
+	.qs-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16px;
-		margin: 28px 0 50px;
-		animation: fadeUp 0.8s ease both;
-		animation-delay: 0.1s;
+		gap: 20px;
 	}
 
-	.card,
-	.box {
-		background: #0c0a1e;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 8px;
-		padding: 18px;
-		backdrop-filter: blur(6px);
-		transition:
-			transform 0.2s,
-			border-color 0.2s,
-			background 0.2s;
+	.qs-card {
+		background: var(--card-elevated);
+		border: 1px solid var(--line-strong);
+		border-radius: 10px;
+		padding: 22px;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
 	}
 
-	.card:hover,
-	.box:hover {
-		transform: translateY(-2px);
-		border-color: rgba(255, 255, 255, 0.26);
-		background: rgba(18, 16, 42, 0.85);
+	.qs-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
 	}
 
-	.card h3 {
-		font-family: 'DM Serif Display', Georgia, serif;
-		font-size: 30px;
-		margin-bottom: 8px;
+	.qs-card h2 {
+		font-size: 20px;
+		font-weight: 600;
+		color: var(--text-1);
 	}
 
-	.card p {
-		color: rgba(255, 255, 255, 0.62);
+	.qs-card p {
+		font-size: 14.5px;
+		color: var(--text-2);
 	}
 
-	.cmd {
-		margin-top: 12px;
-		background: #12102a;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 6px;
-		padding: 12px;
-		overflow: auto;
-		font-family: 'JetBrains Mono', monospace;
-		font-size: 13px;
-		line-height: 1.55;
-		color: rgba(255, 255, 255, 0.88);
-	}
-
-	.row {
+	.next-row {
+		margin-top: 24px;
 		display: grid;
 		grid-template-columns: 1.2fr 0.8fr;
-		gap: 16px;
-		margin-bottom: 40px;
-		animation: fadeUp 0.8s ease both;
-		animation-delay: 0.2s;
+		gap: 20px;
 	}
 
-	.box h2 {
-		font-family: 'DM Serif Display', Georgia, serif;
-		font-size: 34px;
-		margin-bottom: 10px;
+	.next-card {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		padding: 22px;
 	}
 
-	.list {
-		padding-left: 18px;
-		color: rgba(255, 255, 255, 0.62);
+	.next-card h3 {
+		font-size: 18px;
+		font-weight: 600;
+		margin-bottom: 12px;
 	}
 
-	.list li {
-		margin: 6px 0;
+	.next-card ol {
+		margin: 0;
+		padding-left: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		font-size: 14px;
+		color: var(--text-2);
 	}
 
-	.links a {
-		display: inline-block;
-		margin: 4px 10px 0 0;
-		padding: 8px 10px;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 6px;
-		text-decoration: none;
-		font-size: 13px;
-		color: rgba(255, 255, 255, 0.62);
+	.next-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
 	}
 
-	.links a:hover {
-		color: rgba(255, 255, 255, 0.9);
-		border-color: rgba(255, 255, 255, 0.3);
-	}
-
-	footer {
-		padding: 26px 24px 40px;
-		border-top: 1px solid rgba(255, 255, 255, 0.12);
-		color: rgba(255, 255, 255, 0.62);
-		font-size: 13px;
-	}
-
-	footer a {
-		color: rgba(255, 255, 255, 0.82);
-		text-decoration: none;
-	}
-
-	@keyframes fadeUp {
-		from {
-			opacity: 0;
-			transform: translateY(12px);
-		}
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-
-	@media (max-width: 900px) {
-		.grid,
-		.row {
+	@media (max-width: 820px) {
+		.qs-grid,
+		.next-row {
 			grid-template-columns: 1fr;
-		}
-
-		.lead {
-			font-size: 16px;
 		}
 	}
 </style>
