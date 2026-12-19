@@ -42,11 +42,11 @@
 			id: 'cli',
 			tabLabel: 'CLI',
 			crateName: 'locus-cli',
-			description: 'Inspect nodes, run rollups, and explain recall rankings from your terminal.',
+			description: 'Inspect nodes, store STTP payloads, and query context from your terminal.',
 			snippetLabel: 'Terminal workflow',
-			snippet: `locus store --tier raw --source ses_0421 "Parser hardening & payload validation"
-locus aggregate --tier daily --window 7d
-locus recall "parser validation" --explain`,
+			snippet: `locus-cli --backend sqlite --sqlite-path ./memory.sqlite health
+locus-cli --backend sqlite --sqlite-path ./memory.sqlite store --session-id ses_0421 --node-file ./node.sttp
+locus-cli --backend sqlite --sqlite-path ./memory.sqlite context --session-id ses_0421 --query-text "parser validation" --tiers weekly --stability 0.9 --friction 0.1 --logic 0.9 --autonomy 0.8`,
 			readmePath: 'locus-cli/README.md'
 		},
 		sdk: {
@@ -99,32 +99,32 @@ locus recall "parser validation" --explain`,
 		{
 			name: 'find',
 			desc: 'Filter nodes deterministically by tier, namespace, tag, or time window.',
-			call: 'locus find --tier weekly --tag parser --limit 10'
+			call: '{"tool":"memory_find","tiers":["weekly"],"tags":["parser"],"limit":10}'
 		},
 		{
 			name: 'recall',
 			desc: 'Retrieve the highest-signal nodes for a query within a strict token budget.',
-			call: 'locus recall "parser validation" --tier weekly --limit 5'
+			call: '{"tool":"memory_recall","query_text":"parser validation","tiers":["weekly"],"limit":5}'
 		},
 		{
 			name: 'aggregate',
 			desc: 'Roll raw sessions into daily, weekly, and monthly summaries while preserving lineage.',
-			call: 'locus aggregate --tier daily --window 7d'
+			call: '{"tool":"memory_aggregate","group_by":"tier","window":"7d"}'
 		},
 		{
 			name: 'transform',
 			desc: 'Project stored nodes into prompt-ready context blocks or structured JSON views.',
-			call: 'locus transform wk_2026_17 --format prompt-compact'
+			call: '{"tool":"memory_transform","node_id":"wk_2026_17","format":"prompt-compact"}'
 		},
 		{
 			name: 'explain',
 			desc: 'Inspect the exact ranking factors behind every recall result without guessing.',
-			call: 'locus recall "parser validation" --explain'
+			call: '{"tool":"memory_explain","query_text":"parser validation","limit":5}'
 		},
 		{
 			name: 'schema',
 			desc: 'Validate node layers against the active STTP contract before committing writes.',
-			call: 'locus schema validate --strict ./node.json'
+			call: '{"tool":"memory_schema","strict":true}'
 		}
 	];
 
@@ -279,7 +279,7 @@ locus recall "parser validation" --explain`,
 					<article class="prim-card">
 						<h3 class="mono prim-name">{prim.name}</h3>
 						<p class="prim-desc">{prim.desc}</p>
-						<pre class="prim-call mono"><code>$ {prim.call}</code></pre>
+						<pre class="prim-call mono"><code>{prim.call}</code></pre>
 					</article>
 				{/each}
 			</div>
@@ -308,13 +308,13 @@ locus recall "parser validation" --explain`,
 			<span class="eyebrow">05 · EXPLAINABLE RECALL</span>
 			<h2 class="section-title">See why one node outranked another.</h2>
 			<p class="section-lede">
-				Pass <code>--explain</code> on any recall query to inspect the exact tier weight, confidence,
-				recency, and lineage signals behind the ranking.
+				Call <code>memory_explain</code> on any recall query to inspect the exact tier weight,
+				confidence, recency, and lineage signals behind the ranking.
 			</p>
 
 			<div class="explain-frame">
 				<div class="explain-cmd mono">
-					<span class="prompt">$</span> locus recall "parser validation" --explain
+					{`{"tool":"memory_explain","query_text":"parser validation","limit":5}`}
 				</div>
 
 				<div class="explain-grid">

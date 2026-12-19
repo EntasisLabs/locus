@@ -61,7 +61,7 @@
 					metaRight: 'Apr 25 · 2.7 KB'
 				}
 			],
-			recallCmd: '$ locus recall "parser validation"',
+			recallCmd: 'memory_recall("parser validation", tier="raw")',
 			recallResult: '→ 5 raw nodes (420 tokens)',
 			caption: 'Every tool call and session note is stored verbatim before rollup.'
 		},
@@ -85,7 +85,7 @@
 					metaRight: '2 sources · 1.4 KB'
 				}
 			],
-			recallCmd: '$ locus recall "parser validation"',
+			recallCmd: 'memory_recall("parser validation", tier="daily")',
 			recallResult: '→ 1 daily rollup (96 tokens · verified)',
 			caption: 'Duplicate retries collapse into verified daily rollups with source IDs intact.'
 		},
@@ -104,7 +104,7 @@
 					metaRight: '2 rollups · 840 B'
 				}
 			],
-			recallCmd: '$ locus recall "parser validation"',
+			recallCmd: 'memory_recall("parser validation", tier="weekly")',
 			recallResult: '→ 1 weekly node (38 tokens · lineage intact)',
 			caption: 'Cross-session decisions distill into a single durable weekly pattern.'
 		},
@@ -123,7 +123,7 @@
 					metaRight: '4 weeks · 210 B'
 				}
 			],
-			recallCmd: '$ locus recall "April architecture"',
+			recallCmd: 'memory_recall("April architecture", tier="monthly")',
 			recallResult: '→ 1 monthly signal (19 tokens · zero drift)',
 			caption: 'Long-horizon architectural signal fits in 19 tokens with full lineage back to raw.'
 		}
