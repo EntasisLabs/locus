@@ -7,20 +7,23 @@
 			tag: 'Manual & API',
 			title: 'mdBook + rustdoc',
 			desc: 'Full workspace manual and generated Rust API docs for locus-core-rs, locus-sdk, locus-mcp, and locus-gateway.',
-			path: 'tree/main/docs',
-			cta: 'Open docs tree →'
+			staticPath: '/docs/technical/index.html',
+			path: '',
+			cta: 'Open manual & API →'
 		},
 		{
 			tag: 'Protocol',
 			title: 'STTP Typed IR & AVEC',
 			desc: 'Four-layer wire format (Provenance, Envelope, Content, Metrics) and AVEC scoring math (ρ, κ, ψ).',
-			path: 'blob/main/locus-core-rs/README.md',
-			cta: 'Read locus-core-rs →'
+			staticPath: '',
+			path: 'blob/main/docs/sttp_typed_ir_language_spec.md',
+			cta: 'Read STTP specification →'
 		},
 		{
 			tag: 'SDK',
 			title: 'Primitives & Reflex',
 			desc: 'In-process Rust guide for find, recall, explain, aggregate, transform, schema, and MemoryReflexService.',
+			staticPath: '',
 			path: 'blob/main/locus-sdk/README.md',
 			cta: 'Read locus-sdk →'
 		},
@@ -28,6 +31,7 @@
 			tag: 'MCP',
 			title: 'MCP Server Integration',
 			desc: 'Connect Claude, Cursor, or custom MCP clients over stdio or Docker with persistent volume storage.',
+			staticPath: '',
 			path: 'blob/main/locus-mcp/README.md',
 			cta: 'Read locus-mcp →'
 		},
@@ -35,6 +39,7 @@
 			tag: 'Gateway',
 			title: 'HTTP + gRPC Service',
 			desc: 'Multi-agent gateway deployment flags, SQLite persistence, and health endpoints.',
+			staticPath: '',
 			path: 'blob/main/locus-gateway/README.md',
 			cta: 'Read locus-gateway →'
 		},
@@ -42,6 +47,7 @@
 			tag: 'Releases',
 			title: 'Versioning & Security',
 			desc: 'Release readiness checklist, workspace tag prefixes, and crate changelogs.',
+			staticPath: '',
 			path: 'blob/main/docs/release.md',
 			cta: 'Read release guide →'
 		}
@@ -82,14 +88,21 @@
 						<span class="eyebrow eyebrow-muted">{doc.tag}</span>
 						<h2>{doc.title}</h2>
 						<p>{doc.desc}</p>
-						<a
-							href={`https://github.com/entasislabs/locus/${doc.path}`}
-							target="_blank"
-							rel="noreferrer"
-							class="text-link mono"
-						>
-							{doc.cta}
-						</a>
+						{#if doc.staticPath}
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+							<a href={doc.staticPath} class="text-link mono">
+								{doc.cta}
+							</a>
+						{:else}
+							<a
+								href={`https://github.com/entasislabs/locus/${doc.path}`}
+								target="_blank"
+								rel="noreferrer"
+								class="text-link mono"
+							>
+								{doc.cta}
+							</a>
+						{/if}
 					</article>
 				{/each}
 			</div>

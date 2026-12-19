@@ -308,8 +308,8 @@ locus-cli --backend sqlite --sqlite-path ./memory.sqlite context --session-id se
 			<span class="eyebrow">05 · EXPLAINABLE RECALL</span>
 			<h2 class="section-title">See why one node outranked another.</h2>
 			<p class="section-lede">
-				Call <code>memory_explain</code> on any recall query to inspect the exact tier weight,
-				confidence, recency, and lineage signals behind the ranking.
+				Call <code>memory_explain</code> on any recall query to inspect the exact tier weight, confidence,
+				recency, and lineage signals behind the ranking.
 			</p>
 
 			<div class="explain-frame">
