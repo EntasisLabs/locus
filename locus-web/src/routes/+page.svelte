@@ -32,7 +32,7 @@
   "mcpServers": {
     "locus": {
       "command": "locus-mcp",
-      "args": ["--db", "./memory.db"]
+      "args": ["--storage", "sqlite", "--sqlite-path", "./memory.sqlite"]
     }
   }
 }`,
