@@ -39,11 +39,7 @@
 			summary: 'Embed the exact same primitives directly in your Rust agent or service.',
 			detail:
 				'Use SttpDocumentBuilder to construct valid nodes without hand-writing wire syntax, then run MemoryRecallService, MemoryFindService, MemoryExplainService, or MemoryReflexService in-process.',
-			command: `cargo add locus-sdk locus-core-rs
-
-# Run the local examples from the workspace:
-cargo run -p locus-sdk --example memory_composition
-cargo run -p locus-sdk --example memory_reflex`,
+			command: `cargo add locus-sdk locus-core-rs`,
 			docHref: 'https://github.com/entasislabs/locus/blob/main/locus-sdk/README.md',
 			docLabel: 'locus-sdk README'
 		},

@@ -5,11 +5,10 @@
 
 	const mcpCmd = `docker run --rm -i -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-mcp:0.6.0`;
 	const gatewayCmd = `docker run -d --rm -p 8080:8080 -p 8081:8081 -e LOCUS_GATEWAY_BACKEND=sqlite -e LOCUS_GATEWAY_SQLITE_PATH=/data/locus-gateway.sqlite -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:0.7.0`;
-	const sdkCmd = `cargo add locus-sdk locus-core-rs
+	const sdkCmd = `cargo add locus-sdk locus-core-rs`;
+	const sourceCmd = `LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml
 cargo run -p locus-sdk --example memory_composition
 cargo run -p locus-sdk --example memory_reflex`;
-	const sourceCmd = `LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml
-cargo run --manifest-path locus-gateway/Cargo.toml`;
 </script>
 
 <svelte:head>
