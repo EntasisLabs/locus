@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import AppNav from '$lib/components/AppNav.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
+	import CodeSample from '$lib/components/CodeSample.svelte';
 
 	const verifyCmd = `cargo check --workspace
 cargo test --workspace
@@ -56,11 +56,8 @@ cargo check --examples -p locus-sdk`;
 			</article>
 
 			<article class="panel">
-				<div class="panel-head">
-					<h2>Release readiness checks</h2>
-					<CopyButton text={verifyCmd} />
-				</div>
-				<pre class="code-frame"><code>{verifyCmd}</code></pre>
+				<h2>Release readiness checks</h2>
+				<CodeSample label="Workspace checks" text={verifyCmd} />
 				<p class="note">
 					Run workspace checks before cutting a release tag or publishing updated container images.
 				</p>
@@ -112,13 +109,6 @@ cargo check --examples -p locus-sdk`;
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-	}
-
-	.panel-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
 	}
 
 	.panel h2 {

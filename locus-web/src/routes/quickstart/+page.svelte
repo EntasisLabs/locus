@@ -1,214 +1,191 @@
 <script lang="ts">
+	import demo from '$lib/data/compression.json';
 	import { resolve } from '$app/paths';
 	import AppNav from '$lib/components/AppNav.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-
-	const mcpCmd = `docker run --rm -i -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-mcp:0.6.0`;
-	const gatewayCmd = `docker run -d --rm -p 127.0.0.1:8080:8080 -p 127.0.0.1:8081:8081 -e LOCUS_GATEWAY_BACKEND=sqlite -e LOCUS_GATEWAY_SQLITE_PATH=/data/locus-gateway.sqlite -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:0.7.0`;
-	const sdkCmd = `cargo add locus-sdk locus-core-rs`;
-	const sourceCmd = `cargo run -p locus-sdk --example memory_composition
-cargo run -p locus-sdk --example memory_reflex
-LOCUS_MCP_IN_MEMORY=true cargo run --manifest-path locus-mcp/Cargo.toml`;
+	import CodeSample from '$lib/components/CodeSample.svelte';
+	import { mcpConfig, mcpDownload, storeArgs, recallArgs, reproduce } from '$lib/data/examples';
+	const extract = 'tar -xzf locus-mcp-0.6.0-linux-x64.tar.gz\npwd';
+	const build =
+		'git clone https://github.com/EntasisLabs/locus.git\ncd locus\ncargo build --locked --release -p locus-mcp';
 </script>
 
 <svelte:head>
 	<title>Quickstart | Locus</title>
 	<meta
 		name="description"
-		content="Quickstart guide for Locus: run the MCP Docker image, Rust SDK, HTTP/gRPC gateway, or local source workspace."
+		content="Connect Locus to an MCP client, save a decision in SQLite and retrieve it from a new chat."
 	/>
 </svelte:head>
-
 <AppNav active="quickstart" />
-
-<main>
-	<section class="page-hero">
-		<div class="shell">
-			<span class="eyebrow">Quickstart</span>
-			<h1>Run Locus in two minutes.</h1>
-			<p class="section-lede">
-				Start with the containerized MCP server to give an agent persistent memory right away, then
-				add the Rust SDK or HTTP/gRPC gateway when you want deeper integration.
+<main class="shell">
+	<h1>Give your agent a memory it can come back to.</h1>
+	<p class="section-lede">
+		Save one decision in SQLite, then retrieve it in a fresh chat. You’ll need an MCP client that
+		can launch local commands and a writable folder for the database.
+	</p>
+	<section>
+		<h2>1. Get the MCP server</h2>
+		<p>
+			On Linux x64, download the release and extract it in the folder where you want to keep Locus.
+			Run <code>pwd</code> there to get the full folder path.
+		</p>
+		<a rel="external" href={mcpDownload} class="btn btn-primary">Download MCP 0.6.0 · Linux x64 ↓</a
+		>
+		<CodeSample label="Extract the Linux release" text={extract} />
+		<details>
+			<summary>Build from source on other platforms</summary>
+			<p>
+				Install Git, stable Rust and your platform’s native build tools. The release build includes
+				the SurrealDB backend, so allow space for a large build even when using SQLite.
 			</p>
-		</div>
+			<CodeSample text={build} label="MCP source build" />
+			<p>
+				Use the binary at <code>target/release/locus-mcp</code> in your checkout. On Windows,
+				include the <code>.exe</code> extension.
+			</p>
+		</details>
 	</section>
-
-	<section class="section">
-		<div class="shell">
-			<div class="qs-grid">
-				<article class="qs-card">
-					<div class="qs-head">
-						<h2>1. MCP via Docker</h2>
-						<CopyButton text={mcpCmd} />
-					</div>
-					<p>
-						Fastest path for Claude, Cursor, and MCP clients. Mount <code>/data</code> to persist state.
-					</p>
-					<pre class="code-frame"><code>{mcpCmd}</code></pre>
-				</article>
-
-				<article class="qs-card">
-					<div class="qs-head">
-						<h2>2. Rust SDK in-process</h2>
-						<CopyButton text={sdkCmd} />
-					</div>
-					<p>Embed the same recall, explain, and compression primitives directly in Rust.</p>
-					<pre class="code-frame"><code>{sdkCmd}</code></pre>
-				</article>
-
-				<article class="qs-card">
-					<div class="qs-head">
-						<h2>3. Gateway (HTTP + gRPC)</h2>
-						<CopyButton text={gatewayCmd} />
-					</div>
-					<p>
-						HTTP listens on <code>:8080</code> and gRPC on <code>:8081</code> with SQLite persisted
-						in <code>/data</code>.
-					</p>
-					<pre class="code-frame"><code>{gatewayCmd}</code></pre>
-				</article>
-
-				<article class="qs-card">
-					<div class="qs-head">
-						<h2>4. From source</h2>
-						<CopyButton text={sourceCmd} />
-					</div>
-					<p>
-						Run the SDK examples and start the in-memory MCP server directly from the Cargo
-						workspace.
-					</p>
-					<pre class="code-frame"><code>{sourceCmd}</code></pre>
-				</article>
-			</div>
-
-			<div class="next-row">
-				<article class="next-card">
-					<h3>Workspace verification</h3>
-					<ol>
-						<li><code>cargo check --workspace</code></li>
-						<li><code>cargo test --workspace</code></li>
-						<li><code>cargo check --examples -p locus-sdk</code></li>
-					</ol>
-				</article>
-				<article class="next-card">
-					<h3>Read next</h3>
-					<div class="next-links">
-						<a href={resolve('/deployment-operations')} class="btn btn-primary">Deploy &amp; Ops</a>
-						<a href={resolve('/docs')} class="btn btn-secondary">Docs hub</a>
-					</div>
-				</article>
-			</div>
+	<section>
+		<h2>2. Connect your client</h2>
+		<p>
+			Merge the <code>locus</code> entry into your client’s <code>mcpServers</code> configuration.
+			Replace both <code>/path/to</code> prefixes with absolute paths. The database folder must exist.
+			Locus creates the SQLite file.
+		</p>
+		<CodeSample label="MCP client configuration" text={mcpConfig} />
+		<p>
+			Restart your client. It launches Locus and talks to it over standard input and output. Running
+			the binary by itself leaves it waiting for a request.
+		</p>
+		<p>
+			Ask the client to call <code>get_schema</code> with no arguments. A connected server responds
+			with a four-layer example beginning with <code>⊕</code>.
+		</p>
+	</section>
+	<section>
+		<h2>3. Save the import rule</h2>
+		<p>
+			Ask your client to call <code>store_context</code> with these exact arguments. The node contains
+			the decision from the compression demo.
+		</p>
+		<CodeSample label="store_context arguments" text={storeArgs} />
+		<p>
+			Look for <code>"valid": true</code> and a <code>node_id</code>. If validation fails, check
+			that the client preserved the symbols, quotes and line breaks.
+		</p>
+	</section>
+	<section>
+		<h2>4. Recall it in a new chat</h2>
+		<p>
+			Restart your client to reconnect to the same file. In a new chat, ask it to call <code
+				>get_context</code
+			> with these arguments.
+		</p>
+		<CodeSample label="get_context arguments" text={recallArgs} />
+		<p>
+			Open the tool result and check <code>nodes</code>. In a fresh store, one node should contain
+			this decision.
+		</p>
+		<blockquote>{demo.passes[demo.passes.length - 1].points[0]}</blockquote>
+		<p>
+			If you see zero results, check that the SQLite path is unchanged and the session ID is <code
+				>import-review</code
+			>.
+		</p>
+	</section>
+	<section>
+		<h2>Run the compression step in Rust</h2>
+		<p>
+			The MCP walkthrough starts with the compressed node. To see how the SDK picks that sentence
+			from five notes, run this from the root of a <a href="https://github.com/EntasisLabs/locus"
+				>Locus checkout</a
+			> with Rust installed. It uses a separate in-memory store.
+		</p>
+		<CodeSample label="Compression walkthrough" text={reproduce} />
+		<div class="links">
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a href={`${resolve('/')}#surfaces`}>CLI and gateway →</a>
+			<a href={resolve('/deployment-operations')}>Deployment →</a>
+			<a href={resolve('/docs')}>Docs →</a>
 		</div>
 	</section>
 </main>
 
-<footer class="site-footer">
-	<div class="shell site-footer-inner">
-		<div class="footer-brand">
-			<span>Locus</span>
-			<span class="sep">·</span>
-			<span class="org">Entasis Labs</span>
-		</div>
-		<div class="site-footer-links">
-			<a href={resolve('/')}>Home</a>
-			<a href={resolve('/deployment-operations')}>Deploy</a>
-			<a href={resolve('/docs')}>Docs</a>
-		</div>
-	</div>
-</footer>
-
 <style>
-	.page-hero {
-		padding: clamp(44px, 5vw, 72px) 0 48px;
+	main {
+		max-width: 800px;
+		padding-block: clamp(44px, 6vw, 88px);
 	}
-
-	.page-hero h1 {
-		font-size: clamp(36px, 4.4vw, 52px);
-		line-height: 1.08;
+	h1 {
+		font-size: clamp(36px, 5vw, 54px);
+		line-height: 1.07;
+		letter-spacing: -0.045em;
 		font-weight: 600;
-		letter-spacing: -0.03em;
-		color: var(--locus-ink-1);
 	}
-
-	.qs-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16px;
-	}
-
-	.qs-card {
-		min-width: 0;
-		background: var(--locus-surface-1);
-		border: 1px solid var(--locus-border);
-		border-radius: var(--radius-lg);
-		padding: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-
-	.qs-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-	}
-
-	.qs-card h2 {
+	.section-lede {
 		font-size: 18px;
-		line-height: 24px;
-		font-weight: 600;
-		color: var(--locus-ink-1);
-	}
-
-	.qs-card p {
-		font-size: 14px;
-		line-height: 22px;
-		color: var(--locus-ink-2);
-	}
-
-	.next-row {
+		line-height: 1.6;
 		margin-top: 20px;
+		max-width: 60ch;
+	}
+	section {
+		margin-top: 48px;
+		padding-top: 40px;
+		border-top: 1px solid var(--locus-border-strong);
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16px;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 20px;
 	}
-
-	.next-card {
-		background: var(--locus-surface-1);
-		border: 1px solid var(--locus-border);
-		border-radius: var(--radius-lg);
-		padding: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
+	h2 {
+		font-size: clamp(24px, 3vw, 30px);
+		line-height: 1.2;
+		letter-spacing: -0.025em;
+		font-weight: 550;
 	}
-
-	.next-card h3 {
-		font-size: 16px;
-		font-weight: 600;
+	p {
+		color: var(--locus-ink-2);
+		overflow-wrap: anywhere;
+	}
+	code {
+		font-size: 0.9em;
 		color: var(--locus-ink-1);
 	}
-
-	.next-card ol {
-		padding-left: 18px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		font-size: 13px;
-		color: var(--locus-ink-2);
+	.btn {
+		justify-self: start;
+		white-space: normal;
+		text-align: center;
 	}
-
-	.next-links {
+	summary {
+		cursor: pointer;
+		min-height: 44px;
+		padding: 10px 0;
+		color: var(--locus-tier-monthly);
+	}
+	details p {
+		margin: 16px 0;
+	}
+	blockquote {
+		font-size: 23px;
+		line-height: 1.4;
+		color: var(--locus-tier-monthly);
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+	.links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 10px;
+		gap: 8px 24px;
 	}
-
-	@media (max-width: 820px) {
-		.qs-grid,
-		.next-row {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	.links a {
+		display: inline-flex;
+		min-height: 44px;
+		align-items: center;
+	}
+	a:not(.btn) {
+		color: var(--locus-tier-monthly);
+	}
+	a:not(.btn):hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
 	}
 </style>

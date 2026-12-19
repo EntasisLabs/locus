@@ -8,11 +8,11 @@
 
 	/* Ink */
 	--locus-ink-1: #edeae2;
-	--locus-ink-2: #9b9a94;
-	--locus-ink-3: #66655f;
+	--locus-ink-2: #b2b1ac;
+	--locus-ink-3: #999892;
 
 	/* Compression Tier Accents (ONLY colors on the page) */
-	--locus-tier-raw: #7e8794;
+	--locus-tier-raw: #949daa;
 	--locus-tier-daily: #68a8b8;
 	--locus-tier-weekly: #d4a359;
 	--locus-tier-monthly: #e8c98a;
@@ -40,6 +40,8 @@
 }
 
 html {
+	color-scheme: dark;
+	scroll-padding-top: 82px;
 	scroll-behavior: smooth;
 	background: var(--locus-bg);
 	color: var(--locus-ink-1);
@@ -127,6 +129,7 @@ pre,
 }
 
 .btn {
+	min-height: 44px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -179,7 +182,9 @@ pre,
 	font-variant-numeric: tabular-nums;
 	color: var(--locus-ink-1);
 	overflow-x: auto;
-	white-space: pre;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	min-width: 0;
 }
 
 .site-footer {
@@ -242,7 +247,62 @@ pre,
 	*,
 	*::before,
 	*::after {
-		transition-duration: 0.01ms !important;
+		transition-duration: 0s !important;
 		animation-duration: 0.01ms !important;
+	}
+}
+
+h1,
+h2,
+h3 {
+	text-wrap: balance;
+}
+p {
+	text-wrap: pretty;
+}
+.tabs {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 4px;
+	padding: 4px;
+	border-radius: 10px;
+	border: 1px solid var(--locus-border);
+	background: var(--locus-surface-1);
+}
+.tabs button {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 3px;
+	padding: 10px 3px;
+	min-height: 46px;
+	color: var(--locus-ink-2);
+	background: none;
+	border: 1px solid transparent;
+	border-radius: 7px;
+	font-size: 15px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.tabs button:hover {
+	color: var(--locus-ink-1);
+}
+.tabs button[aria-selected='true'] {
+	color: var(--locus-tier-monthly);
+	background: var(--locus-surface-2);
+	border-color: var(--locus-border-strong);
+}
+.tabs .mono {
+	font-size: 12px;
+	color: var(--locus-ink-2);
+	font-weight: 400;
+}
+@media (max-width: 640px) {
+	.tabs {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.section-title {
+		font-size: 30px;
+		line-height: 1.13;
 	}
 }

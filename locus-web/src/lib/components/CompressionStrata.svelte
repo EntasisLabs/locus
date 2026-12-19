@@ -1,417 +1,424 @@
 <script lang="ts">
-	type TierKey = 'raw' | 'daily' | 'weekly' | 'monthly';
-
-	interface StrataNode {
-		id: string;
-		title: string;
-		conf: string;
-		metaRight: string;
-	}
-
-	interface TierSpec {
-		label: string;
-		stepLabel: string;
-		countSize: string;
-		ratio: string;
-		accent: string;
-		nodes: StrataNode[];
-		recallCmd: string;
-		recallResult: string;
-		caption: string;
-	}
-
-	const tierOrder: TierKey[] = ['raw', 'daily', 'weekly', 'monthly'];
-
-	const tiers: Record<TierKey, TierSpec> = {
-		raw: {
-			label: 'Raw',
-			stepLabel: 'Compress → Daily',
-			countSize: '5 sessions · 14.2 KB',
-			ratio: '1.0×',
-			accent: 'var(--locus-tier-raw)',
-			nodes: [
-				{
-					id: 'ses_0421',
-					title: 'Parser hardening & malformed payload rejection',
-					conf: '0.94',
-					metaRight: 'Apr 21 · 3.1 KB'
-				},
-				{
-					id: 'ses_0422',
-					title: 'Grammar update for strict layer boundaries',
-					conf: '0.91',
-					metaRight: 'Apr 22 · 2.6 KB'
-				},
-				{
-					id: 'ses_0423',
-					title: 'Retrieval tuning under 12ms local budget',
-					conf: '0.96',
-					metaRight: 'Apr 23 · 3.4 KB'
-				},
-				{
-					id: 'ses_0424',
-					title: 'SDK design for in-process Rust embedding',
-					conf: '0.89',
-					metaRight: 'Apr 24 · 2.4 KB'
-				},
-				{
-					id: 'ses_0425',
-					title: 'Transport layer parity across MCP and gRPC',
-					conf: '0.93',
-					metaRight: 'Apr 25 · 2.7 KB'
-				}
-			],
-			recallCmd: 'memory_recall("parser validation", tier="raw")',
-			recallResult: '→ 5 raw nodes (420 tokens)',
-			caption: 'Every tool call and session note is stored verbatim before rollup.'
-		},
-		daily: {
-			label: 'Daily',
-			stepLabel: 'Compress → Weekly',
-			countSize: '2 rollups · 3.1 KB',
-			ratio: '4.6×',
-			accent: 'var(--locus-tier-daily)',
-			nodes: [
-				{
-					id: 'day_0421_23',
-					title: 'Core parser + retrieval hardened',
-					conf: '0.95',
-					metaRight: '3 sources · 1.7 KB'
-				},
-				{
-					id: 'day_0424_25',
-					title: 'SDK embedding + transport parity locked',
-					conf: '0.92',
-					metaRight: '2 sources · 1.4 KB'
-				}
-			],
-			recallCmd: 'memory_recall("parser validation", tier="daily")',
-			recallResult: '→ 1 daily rollup (96 tokens · verified)',
-			caption: 'Duplicate retries collapse into verified daily rollups with source IDs intact.'
-		},
-		weekly: {
-			label: 'Weekly',
-			stepLabel: 'Compress → Monthly',
-			countSize: '1 pattern · 840 B',
-			ratio: '16.9×',
-			accent: 'var(--locus-tier-weekly)',
-			nodes: [
-				{
-					id: 'wk_2026_17',
-					title:
-						'v0.4 runtime contract: strict parser, <12ms recall, single Rust core across MCP + gRPC',
-					conf: '0.96',
-					metaRight: '2 rollups · 840 B'
-				}
-			],
-			recallCmd: 'memory_recall("parser validation", tier="weekly")',
-			recallResult: '→ 1 weekly node (38 tokens · lineage intact)',
-			caption: 'Cross-session decisions distill into a single durable weekly pattern.'
-		},
-		monthly: {
-			label: 'Monthly',
-			stepLabel: 'Reset → Raw',
-			countSize: '1 signal · 210 B',
-			ratio: '67.6×',
-			accent: 'var(--locus-tier-monthly)',
-			nodes: [
-				{
-					id: 'mo_2026_04',
-					title:
-						'April signal: transport-neutral memory core stabilized; ready for downstream agent runtimes',
-					conf: '0.97',
-					metaRight: '4 weeks · 210 B'
-				}
-			],
-			recallCmd: 'memory_recall("April architecture", tier="monthly")',
-			recallResult: '→ 1 monthly signal (19 tokens · zero drift)',
-			caption: 'Long-horizon architectural signal fits in 19 tokens with full lineage back to raw.'
-		}
-	};
-
-	let activeTier = $state<TierKey>('raw');
-	let current = $derived(tiers[activeTier]);
-	let currentIndex = $derived(tierOrder.indexOf(activeTier));
-
-	function stepForward() {
-		activeTier = tierOrder[(currentIndex + 1) % tierOrder.length];
-	}
-
-	function handleTierKeydown(event: KeyboardEvent, idx: number) {
-		let nextIdx: number | null = null;
-		if (event.key === 'ArrowRight') {
-			nextIdx = (idx + 1) % tierOrder.length;
-		} else if (event.key === 'ArrowLeft') {
-			nextIdx = (idx - 1 + tierOrder.length) % tierOrder.length;
-		} else if (event.key === 'Home') {
-			nextIdx = 0;
-		} else if (event.key === 'End') {
-			nextIdx = tierOrder.length - 1;
-		}
-		if (nextIdx === null) return;
-		event.preventDefault();
-		const nextKey = tierOrder[nextIdx];
-		activeTier = nextKey;
-		document.getElementById(`strata-tab-${nextKey}`)?.focus();
-	}
+	import demo from '$lib/data/compression.json';
+	const stages = [{ tier: 'raw', points: demo.notes }, ...demo.passes];
+	const labels = [
+		'Import timeout',
+		'Partial record',
+		'Validation rule',
+		'Regression test',
+		'Rejection log'
+	];
+	let step = $state(0);
+	let selected = $state(2);
+	let current = $derived(stages[step]);
+	let retained = $derived(current.points.includes(demo.notes[selected]));
+	let count = $derived(current.points.length);
+	let next = $derived(stages[step + 1]);
 </script>
 
-<div class="strata-panel" style={`--active-accent: ${current.accent}`}>
-	<div class="strata-topbar">
-		<div class="tier-pills" role="tablist" aria-label="Compression tiers">
-			{#each tierOrder as key, idx (key)}
+<figure aria-label="Compression walkthrough">
+	<div class="instrument" style:--accent={'var(--locus-tier-' + current.tier + ')'}>
+		<div class="steps" role="group" aria-label="Compression stage">
+			{#each stages as stage, i (stage.tier)}
 				<button
 					type="button"
-					role="tab"
-					id={`strata-tab-${key}`}
-					class="tier-pill"
-					class:active={activeTier === key}
-					style={`--pill-accent: ${tiers[key].accent}`}
-					aria-selected={activeTier === key}
-					aria-controls="strata-stage"
-					tabindex={activeTier === key ? 0 : -1}
-					onclick={() => (activeTier = key)}
-					onkeydown={(e) => handleTierKeydown(e, idx)}
+					style:--tier={'var(--locus-tier-' + stage.tier + ')'}
+					aria-pressed={step === i}
+					onclick={() => (step = i)}>{stage.tier}</button
 				>
-					{tiers[key].label}
-				</button>
 			{/each}
 		</div>
-
-		<button type="button" class="step-btn" onclick={stepForward}>
-			{current.stepLabel}
+		<div class="chart">
+			<div class="notes" role="group" aria-label="Inspect a note">
+				{#each demo.notes as note, i (note)}
+					{@const kept = current.points.includes(note)}
+					<button
+						type="button"
+						aria-pressed={i === selected}
+						class:omitted={!kept}
+						onclick={() => (selected = i)}
+					>
+						<span class="mono">0{i + 1}</span><span>{labels[i]}</span>
+						<span class="sr-only">{step === 0 ? 'Input' : kept ? 'Kept' : 'Omitted'}</span>
+					</button>
+				{/each}
+			</div>
+			<svg viewBox="0 0 300 240" preserveAspectRatio="none" aria-hidden="true">
+				<defs>
+					<pattern id="lattice" width="22" height="10" patternUnits="userSpaceOnUse">
+						<path
+							d="M0 5L11 0L22 5L11 10Z"
+							stroke="#edeae2"
+							stroke-opacity=".085"
+							stroke-width=".6"
+							fill="none"
+						/>
+					</pattern>
+					<linearGradient id="edge"
+						><stop stop-color="white" stop-opacity=".2" /><stop
+							offset=".5"
+							stop-color="white"
+							stop-opacity=".55"
+						/><stop offset=".5" stop-color="#090a0c" stop-opacity=".3" /><stop
+							offset="1"
+							stop-color="white"
+							stop-opacity=".05"
+						/></linearGradient
+					>
+				</defs>
+				<path d="M65 178 185 121 300 175 300 186 187 240Z" fill="url(#lattice)" />
+				{#each demo.notes as note, i (note)}
+					{@const index = current.points.indexOf(note)}
+					{@const kept = index >= 0}
+					{@const y = 24 + i * 48}
+					{@const end = 120 + (index - (count - 1) / 2) * 34}
+					<g
+						style:color={selected === i
+							? 'var(--locus-tier-monthly)'
+							: kept
+								? 'var(--accent)'
+								: 'var(--locus-tier-raw)'}
+					>
+						<path
+							d={`M6 ${y} C62 ${y} 59 ${kept ? end : y} ${kept ? 107 : 69} ${kept ? end : y}`}
+							fill="none"
+							stroke="currentColor"
+							stroke-opacity={selected === i ? 1 : 0.65}
+							stroke-width="1.3"
+							stroke-dasharray={kept ? 'none' : '3 5'}
+						/>
+						<circle
+							cx="6"
+							cy={y}
+							r={selected === i ? 4 : 3}
+							fill={kept ? 'currentColor' : 'var(--locus-surface-1)'}
+							stroke="currentColor"
+						/>
+						{#if !kept}<path d={`M73 ${y - 3}l6 6m-6 0l6 -6`} stroke="currentColor" />{/if}
+					</g>
+				{/each}
+				{#each [...demo.notes].reverse() as note (note)}
+					{@const index = current.points.indexOf(note)}
+					{@const y = 120 + (index - (count - 1) / 2) * 34}
+					<g
+						class="plate"
+						class:gone={index < 0}
+						class:selected={note === demo.notes[selected]}
+						style:transform={`translateY(${index < 0 ? 120 : y}px)`}
+						style:color={note === demo.notes[selected]
+							? 'var(--locus-tier-monthly)'
+							: 'var(--accent)'}
+					>
+						<path
+							d="M102 -6 193 -44 284 -6V6L193 44 102 6Z"
+							fill="#101216"
+							stroke="currentColor"
+							stroke-width="1.3"
+							stroke-linejoin="round"
+						/>
+						<path class="side" d="M102 -6 193 32 284 -6V6L193 44 102 6Z" fill="currentColor" />
+						<path d="M102 -6 193 32 284 -6V6L193 44 102 6Z" fill="url(#edge)" />
+						<path
+							class="face"
+							d="M102 -6 193 -44 284 -6 193 32Z"
+							fill="currentColor"
+							stroke="currentColor"
+						/>
+						<path
+							d="M102 -6 193 32 284 -6M113 -6 193 -39 273 -6 193 27Z"
+							stroke="currentColor"
+							stroke-width="1"
+							fill="none"
+						/>
+						<path
+							d="M155 -6l29 -12 7 3 -29 12ZM166 -1l29 -12 7 3 -29 12ZM177 4l29 -12 7 3 -29 12Z"
+							fill="currentColor"
+						/>
+						<path
+							d="M203 33l4 -1.7m4 -1.7l4 -1.7m4 -1.7l4 -1.7"
+							stroke="currentColor"
+							stroke-width="3"
+						/>
+					</g>
+				{/each}
+			</svg>
+		</div>
+		<div role="status">
+			<div class="readout">
+				<span class="mono"
+					>0{selected + 1} / {step === 0 ? 'Input' : retained ? 'Kept' : 'Omitted'}</span
+				>
+				<p>{demo.notes[selected]}</p>
+			</div>
+			<div class="count mono">
+				{demo.notes.length} notes{step ? ` → ${count} ${count === 1 ? 'point' : 'points'}` : ''}
+			</div>
+		</div>
+		<button
+			class="advance btn btn-secondary"
+			type="button"
+			onclick={() => (step = (step + 1) % stages.length)}
+		>
+			{#if next}Compress <span aria-hidden="true">→</span>
+				<span class="tier">{next.tier}</span>{:else}Reset <span aria-hidden="true">↺</span>{/if}
 		</button>
 	</div>
-
-	<div class="metrics-row mono">
-		<span class="metrics-left">{current.countSize}</span>
-		<span class="metrics-right">compression <strong>{current.ratio}</strong></span>
-	</div>
-
-	<div
-		class="strata-body"
-		id="strata-stage"
-		role="tabpanel"
-		aria-labelledby={`strata-tab-${activeTier}`}
-		tabindex="0"
-	>
-		<div class="strata-list">
-			{#each current.nodes as node (node.id)}
-				<div class="strata-row">
-					<div class="row-top">
-						<span class="row-title">{node.title}</span>
-						<span class="row-conf mono">conf {node.conf}</span>
-					</div>
-					<div class="row-meta mono">
-						<span>{node.id}</span>
-						<span>{node.metaRight}</span>
-					</div>
-				</div>
-			{/each}
-		</div>
-
-		<div class="recall-footer">
-			<div class="recall-terminal mono">
-				<span class="recall-cmd">{current.recallCmd}</span>
-				<span class="recall-out">{current.recallResult}</span>
-			</div>
-			<p class="recall-caption">{current.caption}</p>
-		</div>
-	</div>
-</div>
+	<figcaption>
+		Recorded SDK run. Each pass starts with the same five notes. We set the daily, weekly and
+		monthly limits to 3, 2 and 1 points for this example.
+	</figcaption>
+</figure>
 
 <style>
-	.strata-panel {
-		min-width: 0;
+	.instrument {
+		border: 1px solid var(--locus-border-strong);
 		background: var(--locus-surface-1);
-		border: 1px solid var(--locus-border-strong);
-		border-radius: var(--radius-lg);
-		overflow: hidden;
-		display: flex;
-		flex-direction: column;
+		border-radius: var(--radius-xl);
+		position: relative;
+		box-shadow: 0 20px 48px #0003;
 	}
-
-	.strata-topbar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
-		padding: 12px 14px;
+	button {
+		cursor: pointer;
+		background: none;
+		border: none;
+	}
+	.steps {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		border-bottom: 1px solid var(--locus-border);
-		flex-wrap: wrap;
-	}
-
-	.tier-pills {
-		display: inline-flex;
-		align-items: center;
+		padding: 6px;
 		gap: 4px;
-		flex-wrap: wrap;
 	}
-
-	.tier-pill {
-		padding: 5px 10px;
-		border-radius: var(--radius-sm);
-		border: 1px solid transparent;
-		background: transparent;
+	.steps button,
+	.tier {
+		text-transform: capitalize;
+	}
+	.steps button {
+		min-height: 44px;
+		padding: 0 4px;
 		color: var(--locus-ink-2);
-		font-family: var(--font-mono);
-		font-size: 12px;
-		line-height: 16px;
+		font-size: 14px;
 		font-weight: 500;
-		cursor: pointer;
-		transition:
-			border-color 140ms ease,
-			color 140ms ease,
-			background-color 140ms ease;
+		border: 1px solid transparent;
+		border-radius: 8px;
 	}
-
-	.tier-pill:hover {
+	.steps button:hover,
+	.notes button:hover {
 		color: var(--locus-ink-1);
 		background: var(--locus-surface-2);
 	}
-
-	.tier-pill.active {
-		background: var(--locus-surface-2);
-		border-color: var(--pill-accent);
-		color: var(--pill-accent);
+	.steps button[aria-pressed='true'] {
+		border-color: color-mix(in srgb, var(--tier) 38%, transparent);
+		color: var(--tier);
+		background: color-mix(in srgb, var(--tier) 10%, transparent);
 	}
-
-	.step-btn {
-		padding: 5px 11px;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--locus-border-strong);
-		background: var(--locus-surface-2);
-		color: var(--locus-ink-1);
-		font-family: var(--font-mono);
-		font-size: 11px;
-		line-height: 16px;
-		font-weight: 500;
-		cursor: pointer;
-		white-space: nowrap;
-		transition:
-			border-color 140ms ease,
-			color 140ms ease;
-	}
-
-	.step-btn:hover {
-		border-color: var(--active-accent);
-		color: var(--active-accent);
-	}
-
-	.metrics-row {
-		display: flex;
+	.chart {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
 		align-items: center;
-		justify-content: space-between;
 		gap: 12px;
-		padding: 9px 14px;
-		border-bottom: 1px solid var(--locus-border);
-		font-size: 12px;
-		line-height: 16px;
-		background: rgba(9, 10, 12, 0.35);
+		padding: 18px 12px;
+		background: var(--locus-bg);
 	}
-
-	.metrics-left {
-		color: var(--active-accent);
+	.notes {
+		display: grid;
+	}
+	.notes button {
+		display: flex;
+		gap: 12px;
+		align-items: center;
+		min-height: 48px;
+		text-align: left;
+		padding: 0 12px;
+		font-size: 14px;
+		border-radius: 6px;
 		font-weight: 500;
 	}
-
-	.metrics-right {
+	.notes .mono {
+		font-size: 12px;
 		color: var(--locus-ink-3);
 	}
-
-	.metrics-right strong {
-		color: var(--locus-ink-2);
-		font-weight: 500;
+	.notes .omitted {
+		color: var(--locus-ink-3);
+		text-decoration: line-through;
+		text-decoration-color: #93999f99;
 	}
-
-	.strata-body {
-		padding: 12px 14px 14px;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
+	.notes button[aria-pressed='true'] {
+		background: #e8c98a0d;
 	}
-
-	.strata-list {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
+	.notes button[aria-pressed='true'],
+	.notes button[aria-pressed='true'] .mono {
+		color: var(--locus-tier-monthly);
 	}
-
-	.strata-row {
-		background: var(--locus-surface-2);
-		border: 1px solid var(--locus-border);
-		border-left: 3px solid var(--active-accent);
-		border-radius: var(--radius-sm);
-		padding: 9px 12px;
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
+	svg {
+		width: 100%;
+		height: 240px;
+		display: block;
+		overflow: visible;
 	}
-
-	.row-top {
+	.chart svg > g:not(.plate) > path {
+		transition: d 520ms cubic-bezier(0.2, 0.79, 0.2, 1);
+	}
+	.plate {
+		transition:
+			transform 520ms cubic-bezier(0.2, 0.79, 0.2, 1),
+			opacity 280ms,
+			color 240ms;
+	}
+	.plate.gone {
+		opacity: 0;
+		transition:
+			opacity 180ms,
+			transform 420ms;
+	}
+	.plate.selected {
+		filter: drop-shadow(0 0 7px #d4a35938);
+	}
+	.face {
+		fill-opacity: 0.15;
+	}
+	.side {
+		opacity: 0.42;
+	}
+	.selected .face {
+		fill-opacity: 0.31;
+	}
+	.selected .side {
+		opacity: 0.85;
+	}
+	.readout {
+		padding: 14px 22px;
 		display: flex;
 		align-items: baseline;
-		justify-content: space-between;
-		gap: 12px;
+		gap: 18px;
+		border-block: 1px solid var(--locus-border);
+		min-height: 80px;
 	}
-
-	.row-title {
-		font-size: 13px;
-		line-height: 18px;
-		font-weight: 500;
-		color: var(--locus-ink-1);
-	}
-
-	.row-conf {
-		flex: 0 0 auto;
+	.readout .mono {
 		font-size: 12px;
-		line-height: 16px;
-		font-weight: 500;
-		color: var(--active-accent);
+		color: var(--locus-tier-monthly);
+		flex: 0 0 90px;
+		white-space: nowrap;
 	}
-
-	.row-meta {
+	.readout p {
+		font-size: 15px;
+		line-height: 23px;
+		text-wrap: pretty;
+	}
+	.count {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		font-size: 11px;
-		line-height: 16px;
-		color: var(--locus-ink-3);
+		height: 74px;
+		padding-left: 22px;
+		font-size: 13px;
 	}
-
-	.recall-footer {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
+	.advance {
+		position: absolute;
+		right: 15px;
+		bottom: 15px;
+		width: 172px;
+		background: var(--locus-surface-2);
 	}
-
-	.recall-terminal {
-		background: var(--locus-bg);
-		border: 1px solid var(--locus-border);
-		border-radius: var(--radius-md);
-		padding: 10px 12px;
-		font-size: 12px;
-		line-height: 18px;
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		overflow-x: auto;
+	.advance:hover {
+		border-color: var(--locus-tier-monthly);
 	}
-
-	.recall-cmd {
+	figcaption {
+		margin-top: 14px;
+		font-size: 13px;
+		line-height: 20px;
 		color: var(--locus-ink-2);
-		white-space: nowrap;
+		text-wrap: pretty;
 	}
-
-	.recall-out {
-		color: var(--active-accent);
-		white-space: nowrap;
+	.sr-only {
+		position: absolute;
+		clip-path: inset(50%);
+		height: 1px;
+		width: 1px;
+		overflow: hidden;
 	}
-
-	.recall-caption {
-		font-size: 12px;
-		line-height: 18px;
-		color: var(--locus-ink-2);
+	@media (max-width: 1100px) {
+		.readout {
+			display: block;
+			min-height: 103px;
+			padding: 12px 16px;
+		}
+		.chart {
+			gap: 4px;
+		}
+		.notes button {
+			padding: 0 7px;
+			gap: 8px;
+		}
+	}
+	@media (max-width: 520px) {
+		.instrument {
+			display: flex;
+			flex-direction: column;
+		}
+		.steps {
+			order: -2;
+		}
+		.chart {
+			order: -1;
+			margin-top: 66px;
+			border-top: 1px solid var(--locus-border);
+			padding: 10px 4px;
+			gap: 2px;
+		}
+		.notes button {
+			font-size: 13px;
+			gap: 6px;
+		}
+		.notes .mono {
+			font-size: 11px;
+		}
+		.steps {
+			gap: 1px;
+			padding: 4px;
+		}
+		.steps button {
+			font-size: 13px;
+		}
+		.count {
+			position: absolute;
+			top: 53px;
+			left: 0;
+			padding-left: 12px;
+			font-size: 12px;
+			height: 66px;
+		}
+		.advance {
+			width: 148px;
+			font-size: 13px;
+			gap: 5px;
+			top: 64px;
+			bottom: auto;
+			right: 9px;
+		}
+		.readout {
+			border-bottom: none;
+			min-height: 118px;
+			padding: 10px 12px;
+		}
+		.readout p {
+			font-size: 14px;
+			line-height: 21px;
+		}
+	}
+	@media (max-width: 375px) {
+		.count {
+			font-size: 11px;
+			padding-left: 8px;
+		}
+		.advance {
+			width: 130px;
+			font-size: 12px;
+			gap: 3px;
+			right: 5px;
+		}
+		.notes button {
+			font-size: 12px;
+			padding-inline: 4px;
+		}
 	}
 </style>
