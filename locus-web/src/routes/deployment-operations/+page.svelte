@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import GuideHero from '$lib/components/GuideHero.svelte';
+	import PageMeta from '$lib/components/PageMeta.svelte';
 	import AppNav from '$lib/components/AppNav.svelte';
 	import CodeSample from '$lib/components/CodeSample.svelte';
 
@@ -9,13 +10,10 @@ cargo test --workspace
 cargo check --examples -p locus-sdk`;
 </script>
 
-<svelte:head>
-	<title>Deployment &amp; Operations | Locus</title>
-	<meta
-		name="description"
-		content="Deployment guardrails, storage targets, health signals, and incident runbooks for Locus."
-	/>
-</svelte:head>
+<PageMeta
+	title="Deployment &amp; Operations | Locus"
+	description="Plan a self-hosted Locus deployment with storage options, health checks, release guidance, and incident runbooks for the MCP server and gateway."
+/>
 
 <AppNav active="ops" />
 

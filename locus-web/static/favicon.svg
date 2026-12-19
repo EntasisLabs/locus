@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>Locus</title>
+  <rect width="32" height="32" rx="7" fill="#090a0c"/>
+  <rect x="4" y="5" width="24" height="5" rx="1.25" fill="#7e8794"/>
+  <rect x="4" y="13.5" width="24" height="5" rx="1.25" fill="#68a8b8"/>
+  <rect x="4" y="22" width="24" height="5" rx="1.25" fill="#d4a359"/>
+</svg>
