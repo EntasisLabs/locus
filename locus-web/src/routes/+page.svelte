@@ -73,14 +73,23 @@ curl -s http://127.0.0.1:8080/health`,
 
 	const surfaceOrder: SurfaceId[] = ['mcp', 'sdk', 'gateway', 'cli'];
 	let currentSurface = $derived(surfaces[activeSurface]);
+	let surfaceHorizontal = $state(false);
+
+	$effect(() => {
+		const mq = window.matchMedia('(max-width: 980px)');
+		const sync = () => {
+			surfaceHorizontal = mq.matches;
+		};
+		sync();
+		mq.addEventListener('change', sync);
+		return () => mq.removeEventListener('change', sync);
+	});
 
 	function handleSurfaceKeydown(event: KeyboardEvent, idx: number) {
-		const tablist = (event.currentTarget as HTMLElement | null)?.parentElement;
-		const isHorizontal = tablist ? getComputedStyle(tablist).flexDirection === 'row' : false;
 		let nextIdx: number | null = null;
-		if (isHorizontal ? event.key === 'ArrowRight' : event.key === 'ArrowDown') {
+		if (surfaceHorizontal ? event.key === 'ArrowRight' : event.key === 'ArrowDown') {
 			nextIdx = (idx + 1) % surfaceOrder.length;
-		} else if (isHorizontal ? event.key === 'ArrowLeft' : event.key === 'ArrowUp') {
+		} else if (surfaceHorizontal ? event.key === 'ArrowLeft' : event.key === 'ArrowUp') {
 			nextIdx = (idx - 1 + surfaceOrder.length) % surfaceOrder.length;
 		} else if (event.key === 'Home') {
 			nextIdx = 0;
@@ -212,7 +221,12 @@ curl -s http://127.0.0.1:8080/health`,
 			</p>
 
 			<div class="surface-layout">
-				<div class="surface-tabs" role="tablist" aria-label="Locus surfaces">
+				<div
+					class="surface-tabs"
+					role="tablist"
+					aria-label="Locus surfaces"
+					aria-orientation={surfaceHorizontal ? 'horizontal' : 'vertical'}
+				>
 					{#each surfaceOrder as id, idx (id)}
 						<button
 							type="button"
