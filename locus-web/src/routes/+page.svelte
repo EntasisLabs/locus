@@ -53,7 +53,9 @@ cargo run -p locus-sdk --example memory_reflex`,
 			summary: 'Serve tenant-scoped memory to Python, TypeScript, Go, or multi-service stacks.',
 			detail:
 				'Single deployable Rust binary exposing REST on :8080 and gRPC on :8081 with health checks, session calibration, node storage, and ranked context retrieval.',
-			command: `docker run --rm -p 8080:8080 -p 8081:8081 \\
+			command: `docker run -d --rm -p 8080:8080 -p 8081:8081 \\
+  -e LOCUS_GATEWAY_BACKEND=sqlite \\
+  -e LOCUS_GATEWAY_SQLITE_PATH=/data/locus-gateway.sqlite \\
   -v "$PWD/locus-data:/data" \\
   ghcr.io/entasislabs/locus-gateway:0.7.0
 

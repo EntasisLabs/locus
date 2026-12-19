@@ -4,7 +4,7 @@
 	import CopyButton from '$lib/components/CopyButton.svelte';
 
 	const mcpCmd = `docker run --rm -i -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-mcp:0.6.0`;
-	const gatewayCmd = `docker run --rm -p 8080:8080 -p 8081:8081 -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:0.7.0`;
+	const gatewayCmd = `docker run -d --rm -p 8080:8080 -p 8081:8081 -e LOCUS_GATEWAY_BACKEND=sqlite -e LOCUS_GATEWAY_SQLITE_PATH=/data/locus-gateway.sqlite -v "$PWD/locus-data:/data" ghcr.io/entasislabs/locus-gateway:0.7.0`;
 	const sdkCmd = `cargo add locus-sdk locus-core-rs
 cargo run -p locus-sdk --example memory_composition
 cargo run -p locus-sdk --example memory_reflex`;
