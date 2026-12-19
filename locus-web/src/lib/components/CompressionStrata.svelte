@@ -1,5 +1,7 @@
 <script lang="ts">
+	import MemoryStack from './MemoryStack.svelte';
 	import demo from '$lib/data/compression.json';
+	let { paused = $bindable(false) }: { paused: boolean } = $props();
 	const stages = [{ tier: 'raw', points: demo.notes }, ...demo.passes];
 	const labels = [
 		'Import timeout',
@@ -24,7 +26,13 @@
 					type="button"
 					style:--tier={'var(--locus-tier-' + stage.tier + ')'}
 					aria-pressed={step === i}
-					onclick={() => (step = i)}>{stage.tier}</button
+					onclick={() => (step = i)}
+				>
+					<svg aria-hidden="true" width="16" height="20" viewBox="0 0 16 20">
+						{#each stage.points as point, j (point)}
+							<rect x="1" y={17 - 3.8 * j} width="14" height="2.2" rx=".6" fill="currentColor" />
+						{/each}
+					</svg>{stage.tier}</button
 				>
 			{/each}
 		</div>
@@ -43,105 +51,12 @@
 					</button>
 				{/each}
 			</div>
-			<svg viewBox="0 0 300 240" preserveAspectRatio="none" aria-hidden="true">
-				<defs>
-					<pattern id="lattice" width="22" height="10" patternUnits="userSpaceOnUse">
-						<path
-							d="M0 5L11 0L22 5L11 10Z"
-							stroke="#edeae2"
-							stroke-opacity=".085"
-							stroke-width=".6"
-							fill="none"
-						/>
-					</pattern>
-					<linearGradient id="edge"
-						><stop stop-color="white" stop-opacity=".2" /><stop
-							offset=".5"
-							stop-color="white"
-							stop-opacity=".55"
-						/><stop offset=".5" stop-color="#090a0c" stop-opacity=".3" /><stop
-							offset="1"
-							stop-color="white"
-							stop-opacity=".05"
-						/></linearGradient
-					>
-				</defs>
-				<path d="M65 178 185 121 300 175 300 186 187 240Z" fill="url(#lattice)" />
-				{#each demo.notes as note, i (note)}
-					{@const index = current.points.indexOf(note)}
-					{@const kept = index >= 0}
-					{@const y = 24 + i * 48}
-					{@const end = 120 + (index - (count - 1) / 2) * 34}
-					<g
-						style:color={selected === i
-							? 'var(--locus-tier-monthly)'
-							: kept
-								? 'var(--accent)'
-								: 'var(--locus-tier-raw)'}
-					>
-						<path
-							d={`M6 ${y} C62 ${y} 59 ${kept ? end : y} ${kept ? 107 : 69} ${kept ? end : y}`}
-							fill="none"
-							stroke="currentColor"
-							stroke-opacity={selected === i ? 1 : 0.65}
-							stroke-width="1.3"
-							stroke-dasharray={kept ? 'none' : '3 5'}
-						/>
-						<circle
-							cx="6"
-							cy={y}
-							r={selected === i ? 4 : 3}
-							fill={kept ? 'currentColor' : 'var(--locus-surface-1)'}
-							stroke="currentColor"
-						/>
-						{#if !kept}<path d={`M73 ${y - 3}l6 6m-6 0l6 -6`} stroke="currentColor" />{/if}
-					</g>
-				{/each}
-				{#each [...demo.notes].reverse() as note (note)}
-					{@const index = current.points.indexOf(note)}
-					{@const y = 120 + (index - (count - 1) / 2) * 34}
-					<g
-						class="plate"
-						class:gone={index < 0}
-						class:selected={note === demo.notes[selected]}
-						style:transform={`translateY(${index < 0 ? 120 : y}px)`}
-						style:color={note === demo.notes[selected]
-							? 'var(--locus-tier-monthly)'
-							: 'var(--accent)'}
-					>
-						<path
-							d="M102 -6 193 -44 284 -6V6L193 44 102 6Z"
-							fill="#101216"
-							stroke="currentColor"
-							stroke-width="1.3"
-							stroke-linejoin="round"
-						/>
-						<path class="side" d="M102 -6 193 32 284 -6V6L193 44 102 6Z" fill="currentColor" />
-						<path d="M102 -6 193 32 284 -6V6L193 44 102 6Z" fill="url(#edge)" />
-						<path
-							class="face"
-							d="M102 -6 193 -44 284 -6 193 32Z"
-							fill="currentColor"
-							stroke="currentColor"
-						/>
-						<path
-							d="M102 -6 193 32 284 -6M113 -6 193 -39 273 -6 193 27Z"
-							stroke="currentColor"
-							stroke-width="1"
-							fill="none"
-						/>
-						<path
-							d="M155 -6l29 -12 7 3 -29 12ZM166 -1l29 -12 7 3 -29 12ZM177 4l29 -12 7 3 -29 12Z"
-							fill="currentColor"
-						/>
-						<path
-							d="M203 33l4 -1.7m4 -1.7l4 -1.7m4 -1.7l4 -1.7"
-							stroke="currentColor"
-							stroke-width="3"
-						/>
-					</g>
-				{/each}
-			</svg>
+			<MemoryStack
+				{paused}
+				{selected}
+				choose={(i) => (selected = i)}
+				positions={demo.notes.map((note) => current.points.indexOf(note))}
+			/>
 		</div>
 		<div role="status">
 			<div class="readout">
@@ -154,53 +69,76 @@
 				{demo.notes.length} notes{step ? ` → ${count} ${count === 1 ? 'point' : 'points'}` : ''}
 			</div>
 		</div>
-		<button
-			class="advance btn btn-secondary"
-			type="button"
-			onclick={() => (step = (step + 1) % stages.length)}
-		>
+		<button class="advance btn" type="button" onclick={() => (step = (step + 1) % stages.length)}>
 			{#if next}Compress <span aria-hidden="true">→</span>
 				<span class="tier">{next.tier}</span>{:else}Reset <span aria-hidden="true">↺</span>{/if}
 		</button>
 	</div>
 	<figcaption>
-		Recorded SDK run. Each pass starts with the same five notes. We set the daily, weekly and
-		monthly limits to 3, 2 and 1 points for this example.
+		<span
+			>Recorded SDK run · Each pass starts with the same five notes. We set point limits of 3 for
+			daily, 2 for weekly and 1 for monthly.</span
+		>
+		<button
+			class="motion"
+			type="button"
+			aria-label={paused ? 'Resume motion' : 'Pause motion'}
+			title={paused ? 'Resume motion' : 'Pause motion'}
+			onclick={() => (paused = !paused)}
+		>
+			<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+				{#if paused}<path d="M4 2L16 9L4 16Z" />{:else}<rect
+						x="4"
+						y="3"
+						width="3"
+						height="12"
+						rx=".8"
+					/><rect x="11" y="3" width="3" height="12" rx=".8" />{/if}
+			</svg>
+		</button>
 	</figcaption>
 </figure>
 
 <style>
+	figure {
+		min-width: 0;
+	}
 	.instrument {
-		border: 1px solid var(--locus-border-strong);
-		background: var(--locus-surface-1);
-		border-radius: var(--radius-xl);
 		position: relative;
-		box-shadow: 0 20px 48px #0003;
 	}
 	button {
 		cursor: pointer;
 		background: none;
-		border: none;
+		border: 0;
 	}
 	.steps {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		border-bottom: 1px solid var(--locus-border);
-		padding: 6px;
 		gap: 4px;
+		padding-block: 5px;
+		border-block: 1px solid var(--locus-border-strong);
 	}
 	.steps button,
 	.tier {
 		text-transform: capitalize;
 	}
 	.steps button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
 		min-height: 44px;
-		padding: 0 4px;
-		color: var(--locus-ink-2);
 		font-size: 14px;
 		font-weight: 500;
-		border: 1px solid transparent;
-		border-radius: 8px;
+		color: var(--locus-ink-2);
+		border-radius: 5px;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+	.steps svg {
+		color: var(--tier);
+		flex-shrink: 0;
 	}
 	.steps button:hover,
 	.notes button:hover {
@@ -208,31 +146,34 @@
 		background: var(--locus-surface-2);
 	}
 	.steps button[aria-pressed='true'] {
-		border-color: color-mix(in srgb, var(--tier) 38%, transparent);
-		color: var(--tier);
-		background: color-mix(in srgb, var(--tier) 10%, transparent);
+		color: var(--locus-ink-1);
+		background: color-mix(in srgb, var(--tier) 15%, transparent);
 	}
 	.chart {
 		display: grid;
 		grid-template-columns: max-content minmax(0, 1fr);
-		align-items: center;
-		gap: 12px;
-		padding: 18px 12px;
-		background: var(--locus-bg);
+		align-items: stretch;
+		gap: 10px;
+		padding-block: 22px;
 	}
 	.notes {
 		display: grid;
+		grid-template-rows: repeat(5, 1fr);
 	}
 	.notes button {
 		display: flex;
-		gap: 12px;
 		align-items: center;
-		min-height: 48px;
-		text-align: left;
+		gap: 14px;
 		padding: 0 12px;
-		font-size: 14px;
-		border-radius: 6px;
+		min-height: 58px;
+		text-align: left;
 		font-weight: 500;
+		font-size: 15px;
+		letter-spacing: -0.015em;
+		border-radius: 6px;
+		transition:
+			color 0.25s,
+			background-color 0.25s;
 	}
 	.notes .mono {
 		font-size: 12px;
@@ -243,91 +184,84 @@
 		text-decoration: line-through;
 		text-decoration-color: #93999f99;
 	}
-	.notes button[aria-pressed='true'] {
-		background: #e8c98a0d;
-	}
 	.notes button[aria-pressed='true'],
 	.notes button[aria-pressed='true'] .mono {
 		color: var(--locus-tier-monthly);
 	}
-	svg {
-		width: 100%;
-		height: 240px;
-		display: block;
-		overflow: visible;
-	}
-	.chart svg > g:not(.plate) > path {
-		transition: d 520ms cubic-bezier(0.2, 0.79, 0.2, 1);
-	}
-	.plate {
-		transition:
-			transform 520ms cubic-bezier(0.2, 0.79, 0.2, 1),
-			opacity 280ms,
-			color 240ms;
-	}
-	.plate.gone {
-		opacity: 0;
-		transition:
-			opacity 180ms,
-			transform 420ms;
-	}
-	.plate.selected {
-		filter: drop-shadow(0 0 7px #d4a35938);
-	}
-	.face {
-		fill-opacity: 0.15;
-	}
-	.side {
-		opacity: 0.42;
-	}
-	.selected .face {
-		fill-opacity: 0.31;
-	}
-	.selected .side {
-		opacity: 0.85;
+	.notes button[aria-pressed='true'] {
+		background: #e8c98a0d;
 	}
 	.readout {
-		padding: 14px 22px;
-		display: flex;
-		align-items: baseline;
-		gap: 18px;
-		border-block: 1px solid var(--locus-border);
-		min-height: 80px;
+		padding: 16px 4px;
+		display: grid;
+		grid-template-columns: 105px 1fr;
+		align-items: center;
+		gap: 14px;
+		border-block: 1px solid var(--locus-border-strong);
+		min-height: 84px;
 	}
 	.readout .mono {
-		font-size: 12px;
 		color: var(--locus-tier-monthly);
-		flex: 0 0 90px;
+		font-size: 13px;
 		white-space: nowrap;
 	}
 	.readout p {
-		font-size: 15px;
-		line-height: 23px;
-		text-wrap: pretty;
+		color: var(--locus-ink-1);
+		font-size: 16px;
+		line-height: 24px;
+		letter-spacing: -0.01em;
 	}
 	.count {
 		display: flex;
 		align-items: center;
-		height: 74px;
-		padding-left: 22px;
-		font-size: 13px;
+		height: 82px;
+		padding-left: 4px;
+		font-size: 14px;
 	}
 	.advance {
 		position: absolute;
-		right: 15px;
-		bottom: 15px;
-		width: 172px;
-		background: var(--locus-surface-2);
+		right: 0;
+		bottom: 18px;
+		height: 46px;
+		width: 184px;
+		background: var(--locus-tier-monthly);
+		color: var(--locus-bg);
+		font-weight: 600;
 	}
 	.advance:hover {
-		border-color: var(--locus-tier-monthly);
+		background: #f5dca9;
+	}
+	.advance:active {
+		background: var(--locus-tier-weekly);
+	}
+	.motion {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 44px;
+		height: 44px;
+		color: var(--locus-ink-2);
+		border: 1px solid var(--locus-border);
+		border-radius: 50%;
+	}
+	.motion:hover {
+		color: var(--locus-ink-1);
+		border-color: var(--locus-border-strong);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.motion {
+			display: none;
+		}
 	}
 	figcaption {
-		margin-top: 14px;
+		display: flex;
+		align-items: center;
+		gap: 18px;
 		font-size: 13px;
+		color: var(--locus-ink-3);
 		line-height: 20px;
-		color: var(--locus-ink-2);
 		text-wrap: pretty;
+		padding-left: 4px;
 	}
 	.sr-only {
 		position: absolute;
@@ -336,89 +270,94 @@
 		width: 1px;
 		overflow: hidden;
 	}
-	@media (max-width: 1100px) {
-		.readout {
-			display: block;
-			min-height: 103px;
-			padding: 12px 16px;
-		}
-		.chart {
-			gap: 4px;
-		}
+	@media (max-width: 1120px) {
 		.notes button {
-			padding: 0 7px;
+			font-size: 14px;
+			padding-inline: 6px;
+			gap: 9px;
+			min-height: 53px;
+		}
+		.readout {
+			grid-template-columns: 92px 1fr;
 			gap: 8px;
+			min-height: 92px;
+		}
+		.readout p {
+			font-size: 15px;
 		}
 	}
-	@media (max-width: 520px) {
-		.instrument {
-			display: flex;
-			flex-direction: column;
-		}
-		.steps {
-			order: -2;
-		}
+	@media (max-width: 540px) {
 		.chart {
-			order: -1;
-			margin-top: 66px;
+			gap: 3px;
+			padding-block: 14px;
 			border-top: 1px solid var(--locus-border);
-			padding: 10px 4px;
-			gap: 2px;
+			margin-top: 68px;
 		}
 		.notes button {
 			font-size: 13px;
+			padding: 0 4px;
 			gap: 6px;
+			min-height: 46px;
 		}
 		.notes .mono {
 			font-size: 11px;
 		}
 		.steps {
-			gap: 1px;
-			padding: 4px;
+			gap: 0;
 		}
 		.steps button {
 			font-size: 13px;
+			gap: 5px;
+		}
+		.steps svg {
+			width: 12px;
+		}
+		.readout {
+			display: block;
+			padding: 12px 2px;
+			min-height: 110px;
+		}
+		.readout p {
+			font-size: 15px;
+			line-height: 22px;
 		}
 		.count {
 			position: absolute;
-			top: 53px;
+			top: 56px;
 			left: 0;
-			padding-left: 12px;
 			font-size: 12px;
-			height: 66px;
+			height: 68px;
+			padding: 0;
 		}
 		.advance {
-			width: 148px;
+			top: 68px;
+			width: 158px;
 			font-size: 13px;
 			gap: 5px;
-			top: 64px;
-			bottom: auto;
-			right: 9px;
+			height: 44px;
 		}
-		.readout {
-			border-bottom: none;
-			min-height: 118px;
-			padding: 10px 12px;
-		}
-		.readout p {
-			font-size: 14px;
-			line-height: 21px;
+		figcaption {
+			margin-top: 12px;
+			padding: 0;
 		}
 	}
-	@media (max-width: 375px) {
-		.count {
-			font-size: 11px;
-			padding-left: 8px;
-		}
-		.advance {
-			width: 130px;
-			font-size: 12px;
-			gap: 3px;
-			right: 5px;
-		}
+	@media (max-width: 370px) {
+		.steps button,
 		.notes button {
 			font-size: 12px;
-			padding-inline: 4px;
+		}
+		.steps svg {
+			width: 10px;
+		}
+		.notes button {
+			padding: 0 1px;
+		}
+		.count {
+			font-size: 11px;
+		}
+		.advance {
+			width: 138px;
+			font-size: 12px;
 		}
 	}
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import GuideHero from '$lib/components/GuideHero.svelte';
 	import AppNav from '$lib/components/AppNav.svelte';
 
 	const docGroups = [
@@ -65,20 +66,16 @@
 <AppNav active="docs" />
 
 <main>
-	<section class="page-hero">
-		<div class="shell">
-			<span class="eyebrow">Documentation</span>
-			<h1>Protocol specs, SDK guides, and runbooks.</h1>
-			<p class="section-lede">
-				Everything behind the four surfaces—from STTP layer validation and AVEC scoring math to
-				production deployment runbooks.
-			</p>
-			<div class="hero-actions">
-				<a href={resolve('/quickstart')} class="btn btn-primary">Quickstart</a>
-				<a href={resolve('/deployment-operations')} class="btn btn-secondary">Deploy &amp; Ops</a>
-			</div>
+	<GuideHero title="Protocol specs, SDK guides, and runbooks."
+		><p class="section-lede">
+			Everything behind the four surfaces—from STTP layer validation and AVEC scoring math to
+			production deployment runbooks.
+		</p>
+		<div class="hero-actions">
+			<a href={resolve('/quickstart')} class="btn btn-primary">Quickstart</a>
+			<a href={resolve('/deployment-operations')} class="btn btn-secondary">Deploy &amp; Ops</a>
 		</div>
-	</section>
+	</GuideHero>
 
 	<section class="section">
 		<div class="shell">
@@ -126,19 +123,6 @@
 </footer>
 
 <style>
-	.page-hero {
-		padding: clamp(44px, 5vw, 72px) 0 48px;
-	}
-
-	.page-hero h1 {
-		font-size: clamp(36px, 4.4vw, 52px);
-		line-height: 1.08;
-		font-weight: 600;
-		letter-spacing: -0.03em;
-		color: var(--locus-ink-1);
-		max-width: 18ch;
-	}
-
 	.hero-actions {
 		margin-top: 22px;
 		display: flex;
@@ -157,7 +141,7 @@
 		background: var(--locus-surface-1);
 		border: 1px solid var(--locus-border);
 		border-radius: var(--radius-lg);
-		padding: 20px;
+		padding: 24px;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
@@ -165,19 +149,23 @@
 	}
 
 	.doc-card h2 {
-		font-size: 18px;
+		font-size: 21px;
+		letter-spacing: -0.025em;
 		line-height: 24px;
 		font-weight: 600;
 		color: var(--locus-ink-1);
 	}
 
 	.doc-card p {
-		font-size: 14px;
-		line-height: 22px;
+		font-size: 15px;
+		line-height: 24px;
 		color: var(--locus-ink-2);
 	}
 
 	.text-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		margin-top: 6px;
 		font-size: 13px;
 		color: var(--locus-tier-weekly);

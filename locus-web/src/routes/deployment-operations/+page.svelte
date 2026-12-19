@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import GuideHero from '$lib/components/GuideHero.svelte';
 	import AppNav from '$lib/components/AppNav.svelte';
 	import CodeSample from '$lib/components/CodeSample.svelte';
 
@@ -19,16 +20,12 @@ cargo check --examples -p locus-sdk`;
 <AppNav active="ops" />
 
 <main>
-	<section class="page-hero">
-		<div class="shell">
-			<span class="eyebrow">Deployment &amp; Operations</span>
-			<h1>Production guardrails and runbooks.</h1>
-			<p class="section-lede">
-				Storage boundaries, release readiness checks, and triage steps for self-hosted MCP and
-				gateway deployments.
-			</p>
-		</div>
-	</section>
+	<GuideHero title="Production guardrails and runbooks."
+		><p class="section-lede">
+			Storage boundaries, release readiness checks, and triage steps for self-hosted MCP and gateway
+			deployments.
+		</p>
+	</GuideHero>
 
 	<section class="section">
 		<div class="shell ops-grid">
@@ -82,18 +79,6 @@ cargo check --examples -p locus-sdk`;
 </footer>
 
 <style>
-	.page-hero {
-		padding: clamp(44px, 5vw, 72px) 0 48px;
-	}
-
-	.page-hero h1 {
-		font-size: clamp(36px, 4.4vw, 52px);
-		line-height: 1.08;
-		font-weight: 600;
-		letter-spacing: -0.03em;
-		color: var(--locus-ink-1);
-	}
-
 	.ops-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -112,7 +97,8 @@ cargo check --examples -p locus-sdk`;
 	}
 
 	.panel h2 {
-		font-size: 18px;
+		font-size: 21px;
+		letter-spacing: -0.025em;
 		line-height: 24px;
 		font-weight: 600;
 		color: var(--locus-ink-1);
@@ -123,8 +109,8 @@ cargo check --examples -p locus-sdk`;
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-		font-size: 14px;
-		line-height: 22px;
+		font-size: 15px;
+		line-height: 24px;
 		color: var(--locus-ink-2);
 	}
 

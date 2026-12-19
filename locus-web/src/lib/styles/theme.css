@@ -22,8 +22,8 @@
 	--font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
 	/* Layout & Radii (4px grid) */
-	--container-max: 1120px;
-	--section-py-desktop: 120px;
+	--container-max: 1232px;
+	--section-py-desktop: clamp(86px, 7.5vw, 116px);
 	--section-py-mobile: 72px;
 	--radius-sm: 6px;
 	--radius-md: 8px;
@@ -112,10 +112,10 @@ pre,
 }
 
 .section-title {
-	font-size: 34px;
-	line-height: 40px;
+	font-size: clamp(36px, 3.5vw, 48px);
+	line-height: 1.08;
 	font-weight: 600;
-	letter-spacing: -0.025em;
+	letter-spacing: -0.046em;
 	color: var(--locus-ink-1);
 	max-width: 24ch;
 }
@@ -263,18 +263,19 @@ p {
 .tabs {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 4px;
-	padding: 4px;
-	border-radius: 10px;
-	border: 1px solid var(--locus-border);
-	background: var(--locus-surface-1);
+	gap: 6px;
+	padding: 6px 0;
+	border-block: 1px solid var(--locus-border-strong);
 }
 .tabs button {
 	display: grid;
 	justify-items: center;
 	align-content: center;
+	transition:
+		background-color 0.18s,
+		color 0.18s;
 	gap: 3px;
-	padding: 10px 3px;
+	padding: 14px 3px;
 	min-height: 46px;
 	color: var(--locus-ink-2);
 	background: none;
@@ -289,8 +290,7 @@ p {
 }
 .tabs button[aria-selected='true'] {
 	color: var(--locus-tier-monthly);
-	background: var(--locus-surface-2);
-	border-color: var(--locus-border-strong);
+	background: #e8c98a0d;
 }
 .tabs .mono {
 	font-size: 12px;
@@ -305,4 +305,15 @@ p {
 		font-size: 30px;
 		line-height: 1.13;
 	}
+}
+
+::selection {
+	color: #090a0c;
+	background: var(--locus-tier-monthly);
+}
+html {
+	scrollbar-color: #4f555e var(--locus-bg);
+}
+a {
+	text-underline-offset: 0.2em;
 }

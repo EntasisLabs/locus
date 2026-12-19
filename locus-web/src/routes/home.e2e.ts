@@ -115,3 +115,63 @@ test('Copy announces success and allows manual recovery', async ({ page }) => {
 		)
 	).toBe(demo.node);
 });
+
+test('The visible plates select their notes and STTP layers on touch', async ({
+	browser,
+	baseURL
+}) => {
+	const page = await browser.newPage({
+		baseURL,
+		viewport: { width: 393, height: 852 },
+		hasTouch: true,
+		reducedMotion: 'reduce'
+	});
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const hero = page.locator('.chart');
+	const top = hero.locator('.plate').last();
+	const idle = await top.getAttribute('transform');
+	await top.tap();
+	await expect(hero.getByRole('button', { name: /Import timeout/ })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await hero.getByRole('button', { name: /Validation rule/ }).click();
+	await expect(top).toHaveAttribute('transform', idle!);
+	await expect(hero.locator('.drift').first()).toHaveCSS('animation-name', 'none');
+	await page.locator('#node .plate').last().tap();
+	await expect(page.getByRole('tab', { name: 'Provenance' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	await page.getByRole('tab', { name: 'Provenance' }).press('ArrowDown');
+	await expect(page.locator('#layer-panel pre')).toHaveText(demo.node.split('\n')[1]);
+	await page.close();
+});
+
+test('Motion follows the pointer and rapid compression reversals settle on the chosen stage', async ({
+	page
+}) => {
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const hero = page.locator('.chart');
+	const top = hero.locator('.plate').last();
+	const original = await top.getAttribute('transform');
+	await hero.hover({ position: { x: 12, y: 12 } });
+	await expect(top).not.toHaveAttribute('transform', original!);
+	await page.getByRole('button', { name: 'Pause motion' }).click();
+	await expect(top).toHaveAttribute('transform', original!);
+	await expect(hero.locator('.drift').first()).toHaveCSS('animation-name', 'none');
+	await page.getByRole('button', { name: 'Resume motion' }).click();
+	await expect(hero.locator('.drift').first()).not.toHaveCSS('animation-name', 'none');
+	const stages = page.getByRole('group', { name: 'Compression stage' });
+	for (const tier of ['Daily', 'Monthly', 'Raw', 'Weekly', 'Monthly']) {
+		await stages.getByRole('button', { name: tier }).click();
+	}
+	await expect(hero.locator('.plate:not(.gone)')).toHaveCount(1);
+	await expect(hero.locator('.plate.active')).toHaveCSS('opacity', '1');
+	await expect(hero.locator('.plate.gone').first()).toHaveCSS('opacity', '0');
+	await expect(page.locator('figure .readout')).toContainText(demo.notes[2]);
+	await page.getByRole('button', { name: /Reset/ }).click();
+	await expect(top).toHaveCSS('opacity', '1');
+	await expect(top).toHaveAttribute('transform', original!);
+});

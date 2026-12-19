@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import AppNav from '$lib/components/AppNav.svelte';
+	import PlateEmblem from '$lib/components/PlateEmblem.svelte';
+	import OperationMark from '$lib/components/OperationMark.svelte';
 	import CompressionStrata from '$lib/components/CompressionStrata.svelte';
 	import CodeSample from '$lib/components/CodeSample.svelte';
 	import NodeAnatomyInspector from '$lib/components/NodeAnatomyInspector.svelte';
@@ -59,6 +61,7 @@
 			snippet: gateway
 		}
 	];
+	let paused = $state(false);
 	let active = $state(0);
 	let surface = $derived(surfaces[active]);
 	const primitives = [
@@ -125,23 +128,31 @@
 			</div>
 			<p class="license">Self-hosted · SQLite · Apache 2.0</p>
 		</div>
-		<CompressionStrata />
+		<CompressionStrata bind:paused />
 	</section>
 	<section class="section proof" id="recall">
 		<div class="shell">
-			<div class="split">
-				<div>
-					<h2 class="section-title">What comes back on recall?</h2>
-					<p class="section-lede">
-						The example saves just the monthly result in an in-memory store. A search for “{demo.query}”
-						brings back the exact rule from note 03.
-					</p>
-					<p class="section-lede">
-						The SDK checks that the retrieved node matches the one it wrote, byte for byte.
-					</p>
-				</div>
+			<div class="split introduction">
+				<h2 class="section-title">What comes back on recall?</h2>
+				<p class="section-lede">
+					The example saves only the monthly result in memory. The SDK searches for “{demo.query}”
+					and checks that the returned node matches what it saved, byte for byte.
+				</p>
+			</div>
+			<div class="split answer">
+				<div class="returned"><PlateEmblem recall {paused} /></div>
 				<div class="terminal">
-					<div class="query mono"><span>Query</span> “{demo.query}”</div>
+					<div class="query mono">
+						<svg
+							viewBox="0 0 20 20"
+							width="18"
+							height="18"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
+							aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="m12 12 6 6" /></svg
+						>“{demo.query}”
+					</div>
 					<blockquote>{decision}</blockquote>
 					<div class="meta mono">{demo.retrieved} node · import-review · monthly</div>
 					<details>
@@ -174,25 +185,29 @@
 		</div>
 	</section>
 	<section class="section" id="node">
-		<div class="shell split">
-			<div>
+		<div class="shell">
+			<div class="split introduction">
 				<h2 class="section-title">Inside the saved node</h2>
-				<p class="section-lede">
-					Locus stores the decision with its origin, session and metrics. Inspect the four layers of
-					the same record in Structured Thought Transfer Protocol (STTP) format.
-				</p>
-				<a class="link" rel="external" href={spec}>Read the STTP specification ↗</a>
+				<div>
+					<p class="section-lede">
+						Locus stores the decision with its origin, session and metrics. Inspect the four layers
+						of the same record in Structured Thought Transfer Protocol (STTP) format.
+					</p>
+					<a class="link" rel="external" href={spec}>Read the STTP specification ↗</a>
+				</div>
 			</div>
-			<div><NodeAnatomyInspector /></div>
+			<NodeAnatomyInspector {paused} />
 		</div>
 	</section>
 	<section class="section" id="surfaces">
 		<div class="shell">
-			<h2 class="section-title">Connect Locus to your stack.</h2>
-			<p class="section-lede">
-				Start with an MCP client, work from a terminal, embed the Rust SDK or connect a service over
-				the network.
-			</p>
+			<div class="split introduction">
+				<h2 class="section-title">Connect Locus to your stack.</h2>
+				<p class="section-lede">
+					Start with an MCP client, work from a terminal, embed the Rust SDK or connect a service
+					over the network.
+				</p>
+			</div>
 			<div class="surface">
 				<Tabs id="surface" label="Integrations" items={surfaces} bind:active>
 					<div class="split integration">
@@ -221,19 +236,24 @@
 	</section>
 	<section class="section" id="primitives">
 		<div class="shell">
-			<h2 class="section-title">What can your agent do?</h2>
-			<p class="section-lede">
-				The Rust SDK exposes these six memory operations. MCP has its own tools for related tasks.
-			</p>
+			<div class="split introduction">
+				<h2 class="section-title">What can your agent do?</h2>
+				<p class="section-lede">
+					The Rust SDK exposes these six memory operations. MCP has its own tools for related tasks.
+				</p>
+			</div>
 			<div class="operations">
 				<div class="row headings" aria-hidden="true">
 					<span>Rust SDK</span><span>Operation</span><span>Related MCP tools</span>
 				</div>
 				{#each primitives as item (item.name)}
 					<article class="row">
-						<div>
-							<h3>{item.name}</h3>
-							<code>Memory{item.name}Service</code>
+						<div class="identity">
+							<OperationMark name={item.name} />
+							<div>
+								<h3>{item.name}</h3>
+								<code>Memory{item.name}Service</code>
+							</div>
 						</div>
 						<p>{item.task}</p>
 						<div>
@@ -255,6 +275,9 @@
 				</p>
 				<a class="btn btn-primary" href={resolve('/quickstart')}>Open quickstart →</a>
 			</div>
+			<div class="signature"><PlateEmblem /></div>
+		</div>
+		<div class="shell">
 			<div class="references">
 				<a rel="external" href={spec}>STTP specification <span>↗</span></a>
 				<a href="https://resonantia.me">Resonantia, a Locus client <span>↗</span></a>
@@ -287,15 +310,15 @@
 		align-items: start;
 	}
 	.hero {
-		padding-block: clamp(64px, 6.8vw, 104px);
+		padding-block: clamp(58px, 5.7vw, 94px);
 		grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
 		gap: clamp(32px, 3.4vw, 56px);
 	}
 	.intro {
-		padding-top: clamp(36px, 4vw, 66px);
+		padding-top: clamp(52px, 5vw, 82px);
 	}
 	h1 {
-		font-size: clamp(46px, 5.05vw, 60px);
+		font-size: clamp(46px, 5.37vw, 68px);
 		line-height: 1.045;
 		font-weight: 600;
 		letter-spacing: -0.057em;
@@ -309,7 +332,7 @@
 		font-size: 18px;
 		line-height: 1.57;
 		margin-top: 24px;
-		max-width: 42ch;
+		max-width: 40ch;
 		color: var(--locus-ink-2);
 	}
 	.actions {
@@ -328,15 +351,11 @@
 		margin-top: 20px;
 		color: var(--locus-ink-3);
 	}
-	.proof,
-	.closing {
-		background: var(--locus-surface-1);
-	}
 	h3 {
-		font-size: 21px;
+		font-size: clamp(22px, 2vw, 27px);
 		line-height: 1.3;
-		font-weight: 550;
-		letter-spacing: -0.025em;
+		font-weight: 600;
+		letter-spacing: -0.032em;
 	}
 	.link,
 	.references a,
@@ -363,15 +382,12 @@
 		font-size: 14px;
 		line-height: 1.5;
 	}
-	.query span {
-		color: var(--locus-ink-2);
-	}
 	blockquote {
-		font-size: clamp(22px, 2.1vw, 28px);
-		line-height: 1.28;
-		letter-spacing: -0.025em;
+		font-size: clamp(26px, 2.65vw, 37px);
+		line-height: 1.19;
+		letter-spacing: -0.032em;
 		color: var(--locus-tier-monthly);
-		margin: 24px 0 18px;
+		margin: 18px 0 22px;
 		text-wrap: balance;
 	}
 	.meta {
@@ -421,19 +437,12 @@
 		border-top: 1px solid var(--locus-border);
 		padding-top: 36px;
 	}
-	.surface,
-	.operations {
-		margin-top: 38px;
-	}
-	.integration {
-		padding-top: 36px;
-	}
 	.row {
 		display: grid;
-		grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.1fr) minmax(0, 1fr);
-		gap: 42px;
-		align-items: baseline;
-		padding: 24px 0;
+		grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr) minmax(0, 1fr);
+		gap: clamp(24px, 3vw, 48px);
+		align-items: center;
+		padding: 28px 0;
 		border-bottom: 1px solid var(--locus-border);
 	}
 	.headings {
@@ -446,13 +455,10 @@
 		line-height: 1.55;
 		color: var(--locus-ink-2);
 	}
-	.row h3 {
-		margin-bottom: 5px;
-	}
-	.row div:last-child p {
+	.row > div:last-child p {
 		margin-top: 4px;
 	}
-	.row div:first-child code {
+	.row .identity code {
 		color: var(--locus-ink-2);
 	}
 	.mobile-label {
@@ -461,17 +467,139 @@
 	.closing .btn {
 		margin-top: 24px;
 	}
+
+	.introduction {
+		margin-bottom: clamp(40px, 4.5vw, 68px);
+	}
+	.introduction .section-lede {
+		margin: 0;
+		font-size: clamp(17px, 1.5vw, 19px);
+		line-height: 1.55;
+		letter-spacing: -0.013em;
+		max-width: 55ch;
+	}
+	.introduction .section-title {
+		max-width: 18ch;
+	}
+	.introduction .link {
+		margin-top: 4px;
+	}
+	.returned {
+		align-self: start;
+	}
+	.query {
+		align-items: center;
+		gap: 10px;
+		color: var(--locus-ink-1);
+	}
+	.query svg {
+		color: var(--locus-tier-daily);
+	}
+	.proof,
+	.closing {
+		background: #0e1014;
+	}
+	.row .identity {
+		display: flex;
+		align-items: center;
+		gap: clamp(12px, 1.65vw, 24px);
+		min-width: 0;
+	}
+	.row .identity code {
+		font-size: 12px;
+	}
+	.row h3 {
+		font-size: 21px;
+		line-height: 1.2;
+	}
+	.operations {
+		margin-top: 0;
+	}
+	.integration {
+		padding-top: 48px;
+	}
+	.integration p,
+	.reproduce p {
+		font-size: 17px;
+		line-height: 1.6;
+		max-width: 44ch;
+	}
+	.closing {
+		padding-bottom: 24px;
+	}
+	.closing .split {
+		align-items: center;
+	}
+	.closing .section-title {
+		font-size: clamp(40px, 4.3vw, 62px);
+		max-width: 15ch;
+	}
+	.signature {
+		width: min(100%, 560px);
+		justify-self: end;
+	}
+	.references {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		margin-top: 68px;
+		border-top: 1px solid var(--locus-border-strong);
+		padding-top: 18px;
+		gap: 12px;
+	}
 	.references a {
 		display: flex;
-		justify-content: space-between;
+		gap: 14px;
 		align-items: center;
-		padding: 17px 0;
-		border-bottom: 1px solid var(--locus-border-strong);
+		min-height: 44px;
 		color: var(--locus-ink-1);
+		font-weight: 500;
 	}
 	.references a:hover,
 	.references span {
 		color: var(--locus-tier-monthly);
+	}
+	@media (max-width: 940px) {
+		.split.introduction {
+			gap: 16px;
+			margin-bottom: 32px;
+		}
+		.introduction .section-title {
+			max-width: 24ch;
+		}
+		.split.answer {
+			grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+		}
+		.returned {
+			margin-top: 20px;
+		}
+		.signature {
+			justify-self: start;
+			max-width: 420px;
+		}
+		.references {
+			margin-top: 28px;
+		}
+	}
+	@media (max-width: 740px) {
+		.split.answer {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 18px;
+		}
+		.returned {
+			width: min(100%, 360px);
+			margin: 0 auto;
+		}
+		.references {
+			flex-direction: column;
+			gap: 0;
+		}
+		.references a {
+			justify-content: space-between;
+		}
+		.signature {
+			margin-inline: auto;
+		}
 	}
 	@media (max-width: 940px) {
 		.hero,
@@ -519,13 +647,12 @@
 			font-size: 14px;
 			color: var(--locus-ink-2);
 		}
-		.row div:last-child p {
+		.row > div:last-child p {
 			display: inline;
 			margin-left: 6px;
 		}
 		.row h3 {
-			display: inline-block;
-			margin: 0 12px 0 0;
+			margin-bottom: 0;
 		}
 	}
 	@media (max-width: 520px) {
