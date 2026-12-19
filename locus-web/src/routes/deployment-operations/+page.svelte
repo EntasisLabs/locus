@@ -36,8 +36,9 @@ cargo check --examples -p locus-sdk`;
 				<h2>Storage &amp; deployment notes</h2>
 				<ul>
 					<li>
-						<strong>SQLite persistence:</strong> Pass <code>LOCUS_GATEWAY_BACKEND=sqlite</code> and
-						mount <code>/data</code> so gateway restarts keep stored nodes.
+						<strong>SQLite persistence:</strong> Pass <code>LOCUS_GATEWAY_BACKEND=sqlite</code>,
+						set <code>LOCUS_GATEWAY_SQLITE_PATH=/data/locus-gateway.sqlite</code>, and mount
+						<code>/data</code> so gateway restarts keep stored nodes.
 					</li>
 					<li>
 						<strong>SurrealDB 3.x → 4.x:</strong> Data-dir upgrades are one-way; snapshot volumes before
