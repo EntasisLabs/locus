@@ -68,7 +68,7 @@ locus recall "parser validation" --explain`,
 			crateName: 'locus-gateway',
 			description: 'Self-hosted HTTP and gRPC service for multi-agent fleets.',
 			snippetLabel: 'Daemon start',
-			snippet: `locus-gateway --bind 127.0.0.1:7430 --db /var/lib/locus/main.db`,
+			snippet: `locus-gateway --backend sqlite --sqlite-path /var/lib/locus/main.sqlite --http-port 8080 --grpc-port 8081`,
 			readmePath: 'locus-gateway/README.md'
 		}
 	};
