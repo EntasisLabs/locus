@@ -128,9 +128,9 @@
 
 	function handleTierKeydown(event: KeyboardEvent, idx: number) {
 		let nextIdx: number | null = null;
-		if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+		if (event.key === 'ArrowRight') {
 			nextIdx = (idx + 1) % tierOrder.length;
-		} else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+		} else if (event.key === 'ArrowLeft') {
 			nextIdx = (idx - 1 + tierOrder.length) % tierOrder.length;
 		} else if (event.key === 'Home') {
 			nextIdx = 0;

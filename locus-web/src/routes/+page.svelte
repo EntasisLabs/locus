@@ -75,10 +75,12 @@ curl -s http://127.0.0.1:8080/health`,
 	let currentSurface = $derived(surfaces[activeSurface]);
 
 	function handleSurfaceKeydown(event: KeyboardEvent, idx: number) {
+		const tablist = (event.currentTarget as HTMLElement | null)?.parentElement;
+		const isHorizontal = tablist ? getComputedStyle(tablist).flexDirection === 'row' : false;
 		let nextIdx: number | null = null;
-		if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+		if (isHorizontal ? event.key === 'ArrowRight' : event.key === 'ArrowDown') {
 			nextIdx = (idx + 1) % surfaceOrder.length;
-		} else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+		} else if (isHorizontal ? event.key === 'ArrowLeft' : event.key === 'ArrowUp') {
 			nextIdx = (idx - 1 + surfaceOrder.length) % surfaceOrder.length;
 		} else if (event.key === 'Home') {
 			nextIdx = 0;
