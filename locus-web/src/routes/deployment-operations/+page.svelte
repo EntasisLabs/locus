@@ -151,6 +151,7 @@ cargo test -p locus-sdk`;
 	}
 
 	.panel {
+		min-width: 0;
 		background: var(--card-elevated);
 		border: 1px solid var(--line-strong);
 		border-radius: 10px;

@@ -460,6 +460,7 @@ curl -s http://127.0.0.1:8080/health`,
 	}
 
 	.surface-panel {
+		min-width: 0;
 		background: var(--code-bg);
 		border: 1px solid rgba(196, 203, 214, 0.18);
 		border-radius: 10px;
@@ -483,6 +484,7 @@ curl -s http://127.0.0.1:8080/health`,
 	}
 
 	.cmd-wrap {
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
@@ -652,11 +654,11 @@ curl -s http://127.0.0.1:8080/health`,
 
 	@media (max-width: 980px) {
 		.hero-grid {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 
 		.surface-layout {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 
 		.surface-tabs {

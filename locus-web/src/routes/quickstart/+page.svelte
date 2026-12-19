@@ -127,6 +127,7 @@ cargo run -p locus-sdk --example memory_reflex`;
 	}
 
 	.qs-card {
+		min-width: 0;
 		background: var(--card-elevated);
 		border: 1px solid var(--line-strong);
 		border-radius: 10px;
@@ -193,7 +194,7 @@ cargo run -p locus-sdk --example memory_reflex`;
 	@media (max-width: 820px) {
 		.qs-grid,
 		.next-row {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>
