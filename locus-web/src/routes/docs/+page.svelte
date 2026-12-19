@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import GuideHero from '$lib/components/GuideHero.svelte';
+	import PageMeta from '$lib/components/PageMeta.svelte';
 	import AppNav from '$lib/components/AppNav.svelte';
 
 	const docGroups = [
@@ -55,13 +56,10 @@
 	];
 </script>
 
-<svelte:head>
-	<title>Docs | Locus</title>
-	<meta
-		name="description"
-		content="Locus documentation hub: STTP specification, Rust SDK, MCP server, HTTP/gRPC gateway, and release runbooks."
-	/>
-</svelte:head>
+<PageMeta
+	title="Documentation | Locus"
+	description="Explore the Locus Rust SDK, MCP server, HTTP and gRPC gateway, STTP format, and deployment guides."
+/>
 
 <AppNav active="docs" />
 

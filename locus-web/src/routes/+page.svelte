@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import PageMeta from '$lib/components/PageMeta.svelte';
 	import AppNav from '$lib/components/AppNav.svelte';
 	import PlateEmblem from '$lib/components/PlateEmblem.svelte';
 	import OperationMark from '$lib/components/OperationMark.svelte';
@@ -17,8 +18,6 @@
 		spec
 	} from '$lib/data/examples';
 
-	const description =
-		'Compress agent memory into key points. Choose what to save, then inspect how Locus finds it in a later session. Self-host with SQLite or embed the Rust SDK.';
 	const decision = demo.passes[demo.passes.length - 1].points[0];
 	const surfaces = [
 		{
@@ -103,12 +102,10 @@
 	];
 </script>
 
-<svelte:head>
-	<title>Locus — Compress agent memory. Keep the decision.</title>
-	<meta name="description" content={description} />
-	<meta property="og:title" content="Locus — Compress agent memory. Keep the decision." />
-	<meta property="og:description" content={description} />
-</svelte:head>
+<PageMeta
+	title="Locus — Compress agent memory. Keep the decision."
+	description="Locus compresses session notes into key points. Choose what to save and see how your agent recalls it. Self-host with SQLite or embed the Rust SDK."
+/>
 <AppNav active="home" />
 <main>
 	<section class="shell hero">

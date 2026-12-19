@@ -2,6 +2,7 @@
 	import demo from '$lib/data/compression.json';
 	import { resolve } from '$app/paths';
 	import GuideHero from '$lib/components/GuideHero.svelte';
+	import PageMeta from '$lib/components/PageMeta.svelte';
 	import AppNav from '$lib/components/AppNav.svelte';
 	import CodeSample from '$lib/components/CodeSample.svelte';
 	import { mcpConfig, mcpDownload, storeArgs, recallArgs, reproduce } from '$lib/data/examples';
@@ -10,13 +11,10 @@
 		'git clone https://github.com/EntasisLabs/locus.git\ncd locus\ncargo build --locked --release -p locus-mcp';
 </script>
 
-<svelte:head>
-	<title>Quickstart | Locus</title>
-	<meta
-		name="description"
-		content="Connect Locus to an MCP client, save a decision in SQLite and retrieve it from a new chat."
-	/>
-</svelte:head>
+<PageMeta
+	title="Quickstart | Locus"
+	description="Connect an MCP client to Locus, save a decision in SQLite, and recall it in a new chat."
+/>
 <AppNav active="quickstart" />
 <main>
 	<GuideHero recall title="Give your agent a memory it can come back to.">
