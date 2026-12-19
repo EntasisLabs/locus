@@ -46,7 +46,7 @@
 			snippetLabel: 'Terminal workflow',
 			snippet: `locus-cli --storage sqlite --sqlite-path ./memory.sqlite health
 locus-cli --storage sqlite --sqlite-path ./memory.sqlite store --session-id ses_0421 --node-file ./node.sttp
-locus-cli --storage sqlite --sqlite-path ./memory.sqlite context --session-id ses_0421 --query-text "parser validation" --tiers weekly --stability 0.9 --friction 0.1 --logic 0.9 --autonomy 0.8`,
+locus-cli --storage sqlite --sqlite-path ./memory.sqlite context --session-id ses_0421 --query-text "parser validation" --tiers raw,daily,weekly --stability 0.9 --friction 0.1 --logic 0.9 --autonomy 0.8`,
 			readmePath: 'locus-cli/README.md'
 		},
 		sdk: {
